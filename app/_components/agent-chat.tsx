@@ -2,8 +2,17 @@
 
 import type { UserContent } from "ai";
 import { useEveAgent } from "eve/react";
-import { AlertCircleIcon, BrainIcon, PlusIcon, SquareIcon } from "lucide-react";
-import { useState } from "react";
+import {
+  AlertCircleIcon,
+  BrainIcon,
+  FileIcon,
+  MicIcon,
+  PaperclipIcon,
+  PlusIcon,
+  SquareIcon,
+  XIcon,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   Conversation,
   ConversationContent,
@@ -14,10 +23,13 @@ import { Message, MessageContent } from "@/components/ai-elements/message";
 import {
   PromptInput,
   PromptInputButton,
+  PromptInputHeader,
   type PromptInputMessage,
+  PromptInputProvider,
   PromptInputSubmit,
   PromptInputTextarea,
   usePromptInputAttachments,
+  usePromptInputController,
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
@@ -34,7 +46,6 @@ export function AgentChat({
   readonly sessionless?: boolean;
 }) {
   const [cancellationError, setCancellationError] = useState<string>();
-  const [hasInputText, setHasInputText] = useState(false);
   const agent = useEveAgent({
     initialSession:
       sessionId === undefined
@@ -84,7 +95,6 @@ export function AgentChat({
     const text = message.text.trim();
     if ((text.length === 0 && message.files.length === 0) || isResuming) return;
 
-    setHasInputText(false);
     setCancellationError(undefined);
     const options = isBusy ? { turnPolicy: "steer" as const } : undefined;
 
@@ -110,19 +120,18 @@ export function AgentChat({
   };
 
   const composer = (
-    <PromptInput onSubmit={handleSubmit}>
-      <PromptInputTextarea
-        disabled={isResuming}
-        onChange={(event) => setHasInputText(event.currentTarget.value.trim().length > 0)}
-        placeholder="Send a message…"
-      />
-      <ComposerAction
-        hasInputText={hasInputText}
-        isBusy={isBusy}
-        isResuming={isResuming}
-        onCancel={requestCancellation}
-      />
-    </PromptInput>
+    <PromptInputProvider>
+      <PromptInput multiple onSubmit={handleSubmit}>
+        <ComposerAttachments />
+        <PromptInputTextarea
+          className="pb-12"
+          disabled={isResuming}
+          placeholder="부탁할 내용을 적거나, 사진·파일을 올리거나, 마이크로 말해 주세요"
+        />
+        <ComposerTools disabled={isResuming} />
+        <ComposerAction isBusy={isBusy} isResuming={isResuming} onCancel={requestCancellation} />
+      </PromptInput>
+    </PromptInputProvider>
   );
 
   return (
@@ -189,18 +198,17 @@ export function AgentChat({
 }
 
 function ComposerAction({
-  hasInputText,
   isBusy,
   isResuming,
   onCancel,
 }: {
-  readonly hasInputText: boolean;
   readonly isBusy: boolean;
   readonly isResuming: boolean;
   readonly onCancel: () => void;
 }) {
   const attachments = usePromptInputAttachments();
-  const canSubmit = hasInputText || attachments.files.length > 0;
+  const controller = usePromptInputController();
+  const canSubmit = controller.textInput.value.trim().length > 0 || attachments.files.length > 0;
 
   if (!isBusy || canSubmit) {
     return <PromptInputSubmit disabled={isResuming} />;
@@ -215,6 +223,185 @@ function ComposerAction({
     >
       <SquareIcon className="size-3 fill-current" />
     </PromptInputButton>
+  );
+}
+
+// Images above this size are not shown to the model, so shrink them in the browser first.
+const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 2000;
+
+async function shrinkImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.size <= MAX_IMAGE_BYTES) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85),
+    );
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+function getSpeechRecognition(): (new () => SpeechRecognitionLike) | undefined {
+  const scope = window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
+}
+
+function ComposerTools({ disabled }: { readonly disabled: boolean }) {
+  const attachments = usePromptInputAttachments();
+  const controller = usePromptInputController();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [notice, setNotice] = useState<string>();
+
+  useEffect(() => () => recognitionRef.current?.stop(), []);
+
+  const addFiles = async (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    attachments.add(await Promise.all([...list].map(shrinkImage)));
+  };
+
+  const toggleDictation = () => {
+    setNotice(undefined);
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const Recognition = getSpeechRecognition();
+    if (!Recognition) {
+      setNotice("이 브라우저는 음성 입력을 지원하지 않습니다. 키보드의 마이크 버튼을 써 주세요.");
+      return;
+    }
+    const base = controller.textInput.value.trimEnd();
+    const recognition = new Recognition();
+    recognition.lang = "ko-KR";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = (event) => {
+      let spoken = "";
+      for (let index = 0; index < event.results.length; index += 1) {
+        spoken += event.results[index][0].transcript;
+      }
+      controller.textInput.setInput(base ? `${base} ${spoken.trim()}` : spoken.trim());
+    };
+    recognition.onerror = (event) => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setNotice("마이크 사용이 차단되어 있습니다. 브라우저에서 마이크 권한을 허용해 주세요.");
+      } else if (event.error !== "no-speech" && event.error !== "aborted") {
+        setNotice("음성을 알아듣지 못했습니다. 다시 눌러 말해 주세요.");
+      }
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+    };
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setIsListening(true);
+    } catch {
+      recognitionRef.current = null;
+      setNotice("음성 입력을 시작하지 못했습니다. 다시 눌러 주세요.");
+    }
+  };
+
+  return (
+    <>
+      <input
+        className="hidden"
+        multiple
+        onChange={(event) => {
+          void addFiles(event.currentTarget.files);
+          event.currentTarget.value = "";
+        }}
+        ref={fileInputRef}
+        type="file"
+      />
+      <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1">
+        <PromptInputButton
+          aria-label="사진·파일 올리기"
+          disabled={disabled}
+          onClick={() => fileInputRef.current?.click()}
+          variant="outline"
+        >
+          <PaperclipIcon className="size-4" />
+        </PromptInputButton>
+        <PromptInputButton
+          aria-label={isListening ? "음성 입력 끝내기" : "말로 입력하기"}
+          aria-pressed={isListening}
+          className={cn(isListening && "bg-destructive text-white hover:bg-destructive")}
+          disabled={disabled}
+          onClick={toggleDictation}
+          variant="outline"
+        >
+          <MicIcon className="size-4" />
+        </PromptInputButton>
+        {isListening ? (
+          <span aria-live="polite" className="pl-1 text-muted-foreground text-xs">
+            듣는 중… 다 말하면 다시 누르세요
+          </span>
+        ) : null}
+        {notice ? (
+          <span className="pl-1 text-destructive text-xs" role="alert">
+            {notice}
+          </span>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+function ComposerAttachments() {
+  const attachments = usePromptInputAttachments();
+  if (attachments.files.length === 0) return null;
+
+  return (
+    <PromptInputHeader className="px-2.5 pt-2.5">
+      {attachments.files.map((file) => (
+        <span
+          className="flex max-w-48 items-center gap-2 rounded-md border bg-background/60 py-1 pr-1 pl-1.5 text-xs"
+          key={file.id}
+        >
+          {file.mediaType.startsWith("image/") ? (
+            <img alt="" className="size-8 shrink-0 rounded-sm object-cover" src={file.url} />
+          ) : (
+            <FileIcon className="size-4 shrink-0 text-muted-foreground" />
+          )}
+          <span className="min-w-0 flex-1 truncate">{file.filename ?? "첨부 파일"}</span>
+          <button
+            aria-label={`${file.filename ?? "첨부 파일"} 빼기`}
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+            onClick={() => attachments.remove(file.id)}
+            type="button"
+          >
+            <XIcon className="size-3.5" />
+          </button>
+        </span>
+      ))}
+    </PromptInputHeader>
   );
 }
 
