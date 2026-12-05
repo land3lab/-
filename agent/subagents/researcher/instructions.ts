@@ -1,6 +1,6 @@
 import { defineInstructions } from "eve/instructions";
 
-import teamRules from "../../lib/team-rules.md?raw";
+import teamRules from "../../../prompts/team-rules.md?raw";
 
 const role = `# 조사관
 

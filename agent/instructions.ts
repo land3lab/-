@@ -1,6 +1,6 @@
 import { defineInstructions } from "eve/instructions";
 
-import teamRules from "./lib/team-rules.md?raw";
+import teamRules from "../prompts/team-rules.md?raw";
 
 const role = `# 편집장
 
@@ -29,7 +29,7 @@ const role = `# 편집장
 
 ## 실수가 나오면
 
-- 놓친 것이나 오검출이 나오면 원인을 한 줄 규칙으로 정리해 사용자에게 "팀 규칙(agent/lib/team-rules.md)에 추가"를 제안하고, 상태판에도 \`[규칙 제안]\`으로 남깁니다.
+- 놓친 것이나 오검출이 나오면 원인을 한 줄 규칙으로 정리해 사용자에게 "팀 규칙(prompts/team-rules.md)에 추가"를 제안하고, 상태판에도 \`[규칙 제안]\`으로 남깁니다.
 `;
 
 export default defineInstructions({
