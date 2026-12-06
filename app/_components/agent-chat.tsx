@@ -132,7 +132,8 @@ export function AgentChat({
     });
   };
 
-  const handleSubmit = async (message: PromptInputMessage) => {
+  // 보내자마자 입력창이 비워지도록, 답이 끝날 때까지 기다리지 않습니다.
+  const handleSubmit = (message: PromptInputMessage) => {
     const text = message.text.trim();
     if ((text.length === 0 && message.files.length === 0) || isResuming) return;
 
@@ -140,7 +141,7 @@ export function AgentChat({
     const options = isBusy ? { turnPolicy: "steer" as const } : undefined;
 
     if (message.files.length === 0) {
-      await agent.send(text, options);
+      void agent.send(text, options).catch(() => undefined);
       return;
     }
 
@@ -157,7 +158,7 @@ export function AgentChat({
       });
     }
 
-    await agent.send(parts, options);
+    void agent.send(parts, options).catch(() => undefined);
   };
 
   const composer = (
