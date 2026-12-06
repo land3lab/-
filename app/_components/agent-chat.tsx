@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 import { AgentMessage } from "./agent-message";
 
 const AGENT_NAME = "jrrealestate";
+const MAX_RECONNECT_ATTEMPTS = 5;
 
 export function AgentChat({
   sessionId,
@@ -79,7 +80,47 @@ export function AgentChat({
     isBusy &&
     (agent.status === "submitted" || lastMessage?.role !== "assistant" || isPendingAssistantShell);
   const turnFailure = isBusy || isResuming ? undefined : getLatestTurnFailure(agent.events);
-  const errorMessage = cancellationError ?? agent.error?.message ?? turnFailure;
+
+  // 연결이 끊기면(휴대폰 통신·앱 전환 등) 서버의 답은 그대로 남아 있으므로 조용히 다시 이어 붙입니다.
+  const connectionError =
+    agent.status === "error" && turnFailure === undefined ? agent.error : undefined;
+  const hasSession = agent.session !== undefined;
+  const reconnectAttempts = useRef(0);
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  const resumeRef = useRef(agent.resume);
+  resumeRef.current = agent.resume;
+
+  useEffect(() => {
+    if (agent.status === "ready" || agent.status === "streaming") {
+      reconnectAttempts.current = 0;
+      setIsReconnecting(false);
+    }
+  }, [agent.status]);
+
+  useEffect(() => {
+    if (connectionError === undefined || !hasSession) return;
+    if (reconnectAttempts.current >= MAX_RECONNECT_ATTEMPTS) {
+      setIsReconnecting(false);
+      return;
+    }
+    setIsReconnecting(true);
+    const delay = 1000 * 2 ** reconnectAttempts.current;
+    reconnectAttempts.current += 1;
+    const timer = window.setTimeout(() => {
+      void resumeRef.current().catch(() => undefined);
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [connectionError, hasSession]);
+
+  const reconnectNow = () => {
+    reconnectAttempts.current = 0;
+    setIsReconnecting(true);
+    void agent.resume().catch(() => undefined);
+  };
+
+  const rawError = cancellationError ?? agent.error?.message ?? turnFailure;
+  const errorMessage = isReconnecting ? undefined : rawError && toKoreanError(rawError);
+  const canReconnect = !isReconnecting && connectionError !== undefined && hasSession;
   const hasConversationContent = sessionless || !isEmpty || errorMessage !== undefined;
   const showConversationLayout = isResuming || hasConversationContent;
   const activeSessionId = sessionId ?? agent.session?.sessionId;
@@ -172,7 +213,13 @@ export function AgentChat({
               ),
             )}
             {showPendingThinking ? <PendingThinking /> : null}
-            {errorMessage ? <ErrorMessage message={errorMessage} /> : null}
+            {isReconnecting ? <ReconnectingNotice /> : null}
+            {errorMessage ? (
+              <ErrorMessage
+                message={errorMessage}
+                onRetry={canReconnect ? reconnectNow : undefined}
+              />
+            ) : null}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
@@ -405,7 +452,13 @@ function ComposerAttachments() {
   );
 }
 
-function ErrorMessage({ message }: { readonly message: string }) {
+function ErrorMessage({
+  message,
+  onRetry,
+}: {
+  readonly message: string;
+  readonly onRetry?: () => void;
+}) {
   return (
     <Message className="max-w-full" from="assistant">
       <MessageContent>
@@ -415,8 +468,13 @@ function ErrorMessage({ message }: { readonly message: string }) {
         >
           <AlertCircleIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
           <div>
-            <p className="font-medium">Request failed</p>
+            <p className="font-medium">오류가 났습니다</p>
             <p className="mt-0.5 text-muted-foreground">{message}</p>
+            {onRetry ? (
+              <Button className="mt-2" onClick={onRetry} size="sm" type="button" variant="outline">
+                다시 연결
+              </Button>
+            ) : null}
           </div>
         </div>
       </MessageContent>
@@ -453,10 +511,28 @@ function PendingThinking() {
       <MessageContent>
         <div className="mb-4 flex w-full items-center gap-2 text-muted-foreground text-sm">
           <BrainIcon className="size-4" />
-          <Shimmer duration={1}>Thinking</Shimmer>
+          <Shimmer duration={1}>생각하는 중</Shimmer>
         </div>
       </MessageContent>
     </Message>
+  );
+}
+
+function toKoreanError(message: string): string {
+  if (/network error|failed to fetch|load failed|networkerror/i.test(message)) {
+    return "연결이 끊겼습니다. 답은 서버에 남아 있으니 아래 '다시 연결'을 눌러 주세요.";
+  }
+  if (/413|too large|payload/i.test(message)) {
+    return "파일이 너무 큽니다. 더 작은 파일로 올리거나, 필요한 쪽만 사진으로 찍어 올려 주세요.";
+  }
+  return message;
+}
+
+function ReconnectingNotice() {
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      연결이 끊겨 다시 연결하는 중입니다…
+    </p>
   );
 }
 
@@ -472,7 +548,7 @@ function getLatestTurnFailure(
 
     if (event.type === "turn.failed") {
       return event.data.code === "MODEL_CALL_FAILED"
-        ? "The model is temporarily unavailable. Please try again."
+        ? "AI가 지금 답하지 못했습니다. 잠시 뒤 같은 내용을 다시 보내 주세요."
         : event.data.message;
     }
 
