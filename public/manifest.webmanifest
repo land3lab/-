@@ -1,0 +1,29 @@
+{
+  "name": "랜드3 플레이스 운영실",
+  "short_name": "플레이스 운영실",
+  "description": "공인중개사 사무소 전용 · 네이버 플레이스 진단, 검색 순위 기록, 검색광고 설계",
+  "lang": "ko",
+  "start_url": "/place",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#111f35",
+  "icons": [
+    {
+      "src": "/land3-mark.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/land3-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/land3-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
