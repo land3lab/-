@@ -37,16 +37,28 @@ details{border-top:1px solid var(--line);padding:10px 0}
 summary{font-weight:700;cursor:pointer}
 @media(max-width:600px){nav.toc ol{columns:1}section{padding:16px}}
 @media print{header.hero{background:#fff;color:#000}header.hero p{color:#333}.back,nav.toc{display:none}section{border:0;padding:0 0 12px;break-inside:avoid}body{background:#fff}}
+.logo-tile{display:inline-block;background:#fff;border-radius:16px;padding:10px 16px;margin-bottom:14px}.logo-tile img{display:block;height:74px;width:auto}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icb{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#fff1e4;color:#c2571a;margin-right:10px;vertical-align:middle;flex-shrink:0}
+h2{display:flex;align-items:center}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;padding:0;list-style:none}
+.flow li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;font-weight:700;margin:0;position:relative}
+.flow li small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.flow .icb{margin:0 auto 6px;display:grid;width:46px;height:46px;border-radius:50%}.flow .ic{width:24px;height:24px}
+@media(max-width:600px){.flow{grid-template-columns:repeat(2,1fr)}.logo-tile img{height:58px}}
 </style>
+<link rel="icon" href="/land3-mark.png">
 </head>
 <body>
 <header class="hero"><div class="in">
+  <div><span class="logo-tile"><img src="/land3-logo.png" alt="Land3 Lab 랜드3 연구소" width="640" height="390"></span></div>
   <span class="kicker">공인중개사 검색 마케팅</span>
   <h1>랜드3 플레이스 운영실 사용설명서</h1>
   <p>네이버 플레이스를 고치고, 순위가 달라졌는지 확인하고, 광고를 준비해 성과를 계산하는 순서를 안내합니다.</p>
   <a class="back" href="/place.html">운영실 열기</a>
 </div></header>
 <main>
+<ol class="flow" aria-label="운영 흐름"><li><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 13.5l2.5 2.5 4.5-5"/></svg></span>① 고치기<small>플레이스 진단</small></li><li><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg></span>② 기록하기<small>검색 순위</small></li><li><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6l-7 4H4zM17 9a4 4 0 010 6M8 14v5h3"/></svg></span>③ 광고 준비<small>광고 설계</small></li><li><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></span>④ 성과 확인<small>광고 성과</small></li></ol>
 <nav class="toc" aria-label="목차"><strong>목차</strong><ol>
   <li><a href="#about">이 앱이 하는 일</a></li>
   <li><a href="#start">처음 5분 설정</a></li>
@@ -63,7 +75,7 @@ summary{font-weight:700;cursor:pointer}
 </ol></nav>
 
 <section id="about">
-<h2>1. 이 앱이 하는 일</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></span>1. 이 앱이 하는 일</h2>
 <p>사무소의 네이버 플레이스와 검색광고를 <strong>기록하고 준비하는 운영 수첩</strong>입니다. 하고 싶은 일을 고르면 키워드·소개글·광고 문구 초안을 만들어 줍니다.</p>
 <div class="tablewrap"><table>
 <tr><th>하는 일</th><th>하지 않는 일</th></tr>
@@ -74,7 +86,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="start">
-<h2>2. 처음 5분 설정</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg></span>2. 처음 5분 설정</h2>
 <ol>
 <li><span class="where">설정</span>에서 사무소명, 기준 지역, 세부 활동지역, 주력 업무를 적습니다. 추천 키워드와 문구가 모두 이 내용으로 만들어집니다.</li>
 <li>같은 화면에 <strong>소재지, 연락처, 등록번호, 개업공인중개사 성명</strong>을 적습니다. 광고에 넣어야 하는 표시사항 한 줄이 자동으로 만들어집니다.</li>
@@ -84,7 +96,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="goal">
-<h2>3. 목표를 고르면 추천받기</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01"/></svg></span>3. 목표를 고르면 추천받기</h2>
 <p><span class="where">최적화 도구 › 목표별 추천</span>에서 하고 싶은 일을 고르면 앱이 초안을 완성합니다.</p>
 <div class="tablewrap"><table>
 <tr><th>고르는 목표</th><th>만들어지는 것</th><th>확인할 숫자</th></tr>
@@ -99,7 +111,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="profile">
-<h2>4. 플레이스 진단</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 13.5l2.5 2.5 4.5-5"/></svg></span>4. 플레이스 진단</h2>
 <p>8개 항목을 하나씩 열면 <strong>고치는 방법, 복사해 쓸 예시, 어디에 영향을 주는지</strong>가 나옵니다. 네이버 스마트플레이스에서 고친 뒤 체크하세요.</p>
 <ul>
 <li>사무소 정보·등록번호 / 사무소·매물 사진 / 대표 키워드 / 상세 소개·찾아오는 길</li>
@@ -109,7 +121,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="ranks">
-<h2>5. 검색 순위 기록</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg></span>5. 검색 순위 기록</h2>
 <ol>
 <li>네이버에서 검색어를 직접 검색합니다.</li>
 <li>내 사무소가 <strong>자연 노출 / 플레이스광고 / 파워링크</strong> 중 어디에 몇 번째로 보이는지 따로 적습니다.</li>
@@ -120,7 +132,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="plans">
-<h2>6. 광고 설계</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6l-7 4H4zM17 9a4 4 0 010 6M8 14v5h3"/></svg></span>6. 광고 설계</h2>
 <p>광고주센터에 등록하기 전에 캠페인·광고그룹·문구를 미리 정리하는 곳입니다.</p>
 <div class="tablewrap"><table>
 <tr><th>입력 칸</th><th>무엇을 넣나요</th></tr>
@@ -136,7 +148,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="url">
-<h2>7. 도착 페이지 URL에 넣을 것</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L21 21"/></svg></span>7. 도착 페이지 URL에 넣을 것</h2>
 <p>광고를 누른 고객이 <strong>처음 보게 되는 화면의 인터넷 주소</strong>입니다. 광고 유형에 따라 다릅니다.</p>
 <div class="tablewrap"><table>
 <tr><th>광고 유형</th><th>넣을 주소</th><th>예</th></tr>
@@ -152,7 +164,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="reports">
-<h2>8. 광고 성과</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></span>8. 광고 성과</h2>
 <p>광고주센터의 노출·클릭·광고비와 그날의 실제 상담 건수를 적으면 네 가지 숫자가 계산됩니다.</p>
 <div class="tablewrap"><table>
 <tr><th>숫자</th><th>계산</th><th>뜻</th></tr>
@@ -166,7 +178,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="law">
-<h2>9. 표시·광고 의무</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 11a1.5 1.5 0 103 0 1.5 1.5 0 00-3 0M6.5 15h4M14 10h4M14 14h3"/></svg></span>9. 표시·광고 의무</h2>
 <p>중개대상물을 표시·광고할 때는 공인중개사법 제18조의2와 같은 법 시행령 제17조의2에 따라 다음을 밝혀야 합니다.</p>
 <ul>
 <li>중개사무소의 명칭, 소재지, 연락처, 등록번호</li>
@@ -180,7 +192,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="backup">
-<h2>10. 저장·백업·기기 간 동기화</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8zM4 8l8 4 8-4M12 12v8"/></svg></span>10. 저장·백업·기기 간 동기화</h2>
 <ul>
 <li>입력한 내용은 지금 쓰는 기기의 브라우저에 자동 저장됩니다. 작성 중인 칸도 임시 저장됩니다.</li>
 <li><span class="where">설정</span>에서 <strong>백업 다운로드</strong>(JSON 파일)와 <strong>백업 불러오기</strong>를 할 수 있습니다. 기기를 바꾸거나 브라우저 기록을 지우기 전에 받아 두세요.</li>
@@ -189,7 +201,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="weekly">
-<h2>11. 주간 운영 순서</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h12l-2 4 2 4H5"/></svg></span>11. 주간 운영 순서</h2>
 <ol>
 <li><strong>월요일</strong> — 추적 검색어 순위를 같은 조건으로 측정합니다.</li>
 <li><strong>주중</strong> — 플레이스 진단에서 한 항목을 고치고 변경 기록을 남깁니다. 매물·시세 소식을 올립니다.</li>
@@ -199,7 +211,7 @@ summary{font-weight:700;cursor:pointer}
 </section>
 
 <section id="faq">
-<h2>12. 자주 묻는 질문</h2>
+<h2><span class="icb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/></svg></span>12. 자주 묻는 질문</h2>
 <details><summary>순위를 자동으로 가져올 수 없나요?</summary><p>현재는 직접 검색해서 적습니다. 네이버 순위는 위치와 기기에 따라 달라 자동 수집 값과 실제 화면이 다를 수 있습니다.</p></details>
 <details><summary>앱에서 광고가 바로 등록되나요?</summary><p>아닙니다. 초안만 만듭니다. 등록·결제·입찰은 네이버 광고주센터에서 직접 하세요.</p></details>
 <details><summary>추천 문구를 그대로 써도 되나요?</summary><p>초안입니다. 실제 매물, 가격, 일정, 사무소 사실과 맞는지 확인하고 표시사항을 넣은 뒤 쓰세요.</p></details>
