@@ -1203,6 +1203,11 @@ const optimizer=(()=>{
       const groups=existing?data.groups.map(g=>g.id===group.id?group:g):[...data.groups,group];
       if(groups.reduce((sum,g)=>sum+g.keywords.length,0)>4500)return msg(form,'전체 그룹의 키워드 저장 한도를 확인해 주세요.');
       activeGroup=group.id;
+      const fill=text=>String(text||'').replaceAll('{키워드}',v.region+' '+v.service);
+      const priorPlan=state.plans.find(x=>x.type==='파워링크'&&x.group===groupName);
+      upsert('plans',{type:'파워링크',campaign:priorPlan?.campaign||(v.region+' 중개 상담').slice(0,80),group:groupName.slice(0,80),region:v.region,service:v.service,
+        keyword:guideTerms(v).join('\n'),budget:priorPlan?.budget||0,bid:priorPlan?.bid||0,url:v.destination||priorPlan?.url||'',landingTopic:(v.region+' '+v.service+' 상담 안내').slice(0,130),
+        title1:fill(draft.titleA).slice(0,80),text1:fill(draft.textA).slice(0,220),title2:fill(draft.titleB).slice(0,80),text2:fill(draft.textB).slice(0,220),extensions:priorPlan?.extensions||[],excluded:''},x=>x.type==='파워링크'&&x.group===groupName);
       change({clinicPreset:'',business:businessDetails,groups,builder:{...data.builder,...draft}});tab='builder';
     }else if(selectedGoal==='profile'){
       state.profile={...state.profile,keywords:guideTerms(v).join('\n'),intro:guideIntro(v)};
@@ -1211,7 +1216,7 @@ const optimizer=(()=>{
       const document=recommendation(data,v).join('\n\n');
       change({clinicPreset:'',business:businessDetails,builder:{...data.builder,[selectedGoal+'Draft']:document}});tab='content';
     }
-    updatedMessage('추천 완성본을 저장했습니다.');
+    updatedMessage(selectedGoal==='power'?'추천 완성본을 저장했습니다. [광고 설계]에도 초안이 들어갔습니다. 일예산과 입찰가를 채우세요.':selectedGoal==='profile'?'추천 완성본을 저장했습니다. [플레이스 진단]의 대표 키워드·소개에 반영했습니다.':'추천 완성본을 저장했습니다.');
   }
   function profilePanel(data){
     const p=business(data);
