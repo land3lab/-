@@ -261,7 +261,7 @@ function autoPanel(){
     +field('③ 하루 광고 예산 · 원','budget',d.budget??c.budget,{type:'number',required:true,min:1000})
     +field('목표 순위','rank',(d.rank||c.rank+'위'),{items:['1위','2위','3위']})
     +field('클릭 1번에 낼 수 있는 최대 금액 · 원','cap',d.cap??c.cap,{type:'number',required:true,min:70})
-    +'</div><p class="hint">강의 기준 기본값: 하루 10,000원, 3위, 클릭당 1,500원. 1위는 2·3위보다 몇 배 비싼 경우가 많아, 3위에 소재와 확장소재를 꽉 채우는 쪽을 권합니다.</p><div class="formmsg" role="alert"></div><div class="actions">'+submit(c.at?'다시 자동 세팅':'강의 기준으로 전체 자동 세팅')+'</div></form>');
+    +'</div><p class="hint">강의 기준 기본값: 하루 10,000원, 3위, 클릭당 1,500원. 1위는 2·3위보다 몇 배 비싼 경우가 많아, 3위에 소재와 확장소재를 꽉 채우는 쪽을 권합니다.</p><div class="formmsg" role="alert"></div><div class="actions">'+submit(c.at?'다시 자동 세팅':'강의 기준으로 전체 자동 세팅')+'<a class="btn" href="/place-guide.html#video">실행 영상 보기</a></div></form>');
   if(!c.at||!c.types.length)return form;
   const groups=autoGroups(c), top=autoTop5(c), total=groups.reduce((n,g)=>n+g.words.length,0);
   const result='<section class="panel" id="auto-result" tabindex="-1"><h2>세팅 결과 · '+h(c.at)+'</h2><div class="autogrid">'
