@@ -267,9 +267,79 @@ function autoPanel(){
   const result='<section class="panel" id="auto-result" tabindex="-1"><h2>세팅 결과 · '+h(c.at)+'</h2><div class="autogrid">'
     +'<div class="autocard"><h3>'+badge('profile')+'플레이스</h3><p class="hint">대표 키워드 5개</p><ol class="guidance">'+top.map(w=>'<li>'+h(w)+'</li>').join('')+'</ol><div class="actions">'+button('키워드 복사','data-action="auto-copy-top"','mini')+button('소개 초안','data-go="profile"','mini')+link(smartLink,'스마트플레이스')+'</div><details><summary>플레이스에서 할 일 '+autoPlace.filter(([id])=>state.check[id]).length+'/'+autoPlace.length+'</summary>'+autoList(autoPlace)+'</details></div>'
     +'<div class="autocard"><h3>'+badge('plans')+'파워링크</h3><p class="hint">광고그룹 '+groups.length+'개 · 키워드 '+fmt(total)+'개 · 소재 2개 · 확장소재 후보가 [광고 설계]에 들어갔습니다.</p><ul class="guidance">'+groups.map(g=>'<li>'+h(g.group)+' · '+g.words.length+'개</li>').join('')+'</ul><div class="actions">'+button('광고 설계 열기','data-go="plans"','mini')+button('전체 키워드 복사','data-action="auto-copy-words"','mini')+link(adsLink,'광고주센터')+'</div><details><summary>광고주센터에서 누를 순서 '+autoAds(c).filter(([id])=>state.check[id]).length+'/8</summary>'+autoList(autoAds(c))+'</details></div>'
-    +'<div class="autocard"><h3>'+badge('calc')+'입찰·예산</h3><ul class="guidance"><li>하루 '+won(c.budget)+' · 30일 최대 '+won(c.budget*30)+'</li><li>목표 '+c.rank+'위 평균 입찰가</li><li>클릭당 상한 '+won(c.cap)+' → 하루 최소 '+Math.floor(c.budget/c.cap)+'번 클릭</li><li>플레이스광고 그룹은 최소 입찰가 50원부터 시작</li></ul><p class="hint">순위별 실제 입찰가는 광고주센터에서만 볼 수 있습니다. 지금은 위 값대로 직접 눌러 적용하고, 광고 계정을 연결하면 앱이 대신 적용하도록 준비 중입니다.</p><div class="actions">'+button('성과 입력','data-go="reports"','mini')+button('순위 기록','data-go="ranks"','mini')+'</div></div>'
+    +'<div class="autocard"><h3>'+badge('calc')+'입찰·예산</h3><ul class="guidance"><li>하루 '+won(c.budget)+' · 30일 최대 '+won(c.budget*30)+'</li><li>목표 '+c.rank+'위 평균 입찰가</li><li>클릭당 상한 '+won(c.cap)+' → 하루 최소 '+Math.floor(c.budget/c.cap)+'번 클릭</li><li>플레이스광고 그룹은 최소 입찰가 50원부터 시작</li></ul><p class="hint">순위별 실제 입찰가는 광고주센터에서만 볼 수 있습니다. 지금은 위 값대로 직접 눌러 적용하고, 아래 [입찰 자동 설정]에서 광고 계정을 연결하면 앱이 대신 적용합니다.</p><div class="actions">'+button('성과 입력','data-go="reports"','mini')+button('순위 기록','data-go="ranks"','mini')+'</div></div>'
     +'</div></section>';
   return form+result;
+}
+const NAVER_KEY='land3-place-naver';
+let nv={creds:null,campaigns:null,campaignId:'',adgroups:null,adgroupId:'',rows:null,busy:'',error:''};
+try{nv.creds=JSON.parse(localStorage.getItem(NAVER_KEY));}catch{}
+async function nvCall(op,extra={}){
+  let r;
+  try{r=await fetch('/api/place/naver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,creds:nv.creds,...extra})});}catch{throw Error('인터넷 연결을 확인해 주세요.');}
+  const j=await r.json().catch(()=>({}));
+  if(r.ok)return j;
+  if(j.error==='invalid_credentials')throw Error('키 형식이 맞지 않습니다. 세 값을 빈칸 없이 그대로 붙여 넣었는지 확인하세요.');
+  if(j.error==='naver_error'&&[401,403].includes(j.status))throw Error('네이버가 키를 받아들이지 않았습니다. 액세스 라이선스·비밀키·CUSTOMER_ID를 다시 확인하세요.');
+  if(j.error==='naver_error')throw Error('네이버 응답 오류('+j.status+'): '+(j.detail||''));
+  throw Error('요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+}
+async function nvRun(label,work){
+  nv.busy=label;nv.error='';render();
+  try{await work();}catch(e){nv.error=e.message;}
+  nv.busy='';render();scrollSection('naver-panel');
+}
+function nvRows(keywords,estimates,cap){
+  const est=new Map(estimates.map(e=>[e.keyword,num(e.bid)]));
+  return keywords.map(k=>{
+    const avg=est.get(k.keyword)||0;
+    const next=avg?Math.min(Math.max(Math.ceil(avg/10)*10,70),cap):0;
+    return {id:k.nccKeywordId,keyword:k.keyword,now:num(k.bidAmt),avg,next,capped:avg>cap,change:Boolean(next)&&(next!==num(k.bidAmt)||k.useGroupBidAmt)};
+  });
+}
+function nvAction(name,id){
+  const c=autoCfg();
+  if(name==='disconnect'){localStorage.removeItem(NAVER_KEY);nv={creds:null,campaigns:null,campaignId:'',adgroups:null,adgroupId:'',rows:null,busy:'',error:''};render();return;}
+  if(name==='campaign')nvRun('광고그룹을 불러오는 중',async()=>{nv.campaignId=id;nv.adgroupId='';nv.rows=null;nv.adgroups=(await nvCall('adgroups',{campaignId:id})).adgroups;});
+  if(name==='adgroup')nvRun('입찰가를 계산하는 중',async()=>{
+    nv.adgroupId=id;nv.rows=null;
+    const keywords=(await nvCall('keywords',{adgroupId:id})).keywords;
+    const estimates=[];
+    for(let i=0;i<keywords.length;i+=100)estimates.push(...(await nvCall('estimate',{position:num(c.rank),device:'PC',keywords:keywords.slice(i,i+100).map(k=>k.keyword)})).estimates);
+    nv.rows=nvRows(keywords,estimates,c.cap);
+  });
+  if(name==='apply'){
+    const todo=nv.rows.filter(r=>r.change);
+    if(!todo.length)return;
+    const top=Math.max(...todo.map(r=>r.next));
+    if(!window.confirm('키워드 '+todo.length+'개의 입찰가를 바꿉니다.\n가장 높은 값 '+won(top)+' · 클릭당 상한 '+won(c.cap)+'\n실제 광고비에 바로 반영됩니다. 적용할까요?'))return;
+    nvRun('입찰가를 적용하는 중',async()=>{
+      let count=0;
+      for(let i=0;i<todo.length;i+=200)count+=(await nvCall('setBids',{adgroupId:nv.adgroupId,approved:true,cap:c.cap,bids:todo.slice(i,i+200).map(r=>({id:r.id,bid:r.next}))})).updated.length;
+      const applied=new Set(todo.map(r=>r.id));
+      nv.rows=nv.rows.map(r=>applied.has(r.id)?{...r,now:r.next,change:false}:r);
+      notice('입찰가 '+count+'개를 적용했습니다.');
+    });
+  }
+}
+function naverPanel(){
+  const c=autoCfg();
+  const status=(nv.busy?'<p class="hint" role="status">'+h(nv.busy)+'…</p>':'')+(nv.error?'<p class="formmsg" role="alert">'+h(nv.error)+'</p>':'');
+  if(!nv.campaigns)return '<section class="panel" id="naver-panel" tabindex="-1"><h2>'+badge('calc')+'입찰 자동 설정 · 내 광고 계정 연결</h2>'
+    +'<p class="hint">네이버 광고주센터 › 도구 › API 사용 관리에서 발급한 세 값을 넣으면, 앱이 목표 순위의 평균 입찰가를 조회해 키워드 입찰가를 대신 바꿉니다. 바꾸기 전에 목록을 보여 드리고, 승인해야만 적용합니다.</p>'
+    +'<form data-form="naver"><div class="formgrid">'+field('액세스 라이선스','apiKey',nv.creds?.apiKey||'',{required:true,max:200,wide:true})+field('비밀키','secret',nv.creds?.secret||'',{type:'password',required:true,max:200,wide:true})+field('CUSTOMER_ID · 숫자','customerId',nv.creds?.customerId||'',{required:true,max:15})
+    +'<label class="check wide"><input type="checkbox" name="remember"'+(nv.creds?' checked':'')+'>이 기기에 키 저장 (공용 PC에서는 끄세요)</label></div>'
+    +'<p class="hint">키는 이 기기에만 보관됩니다. 서버에 저장하지 않고, 백업 파일과 계정 동기화에도 들어가지 않습니다.</p>'+status+'<div class="actions">'+submit('연결 확인')+link(adsLink,'광고주센터')+'</div></form></section>';
+  const pickList=(items,idKey,current,action)=>items.length?'<div class="actions">'+items.map(x=>button(x.name+(x.campaignTp?' · '+x.campaignTp:''),'data-nv="'+action+'" data-id="'+h(x[idKey])+'"',x[idKey]===current?'primary':'mini')).join('')+'</div>':empty('항목이 없습니다. 광고주센터에서 먼저 만들어 주세요.');
+  let body='<h3>① 캠페인</h3>'+pickList(nv.campaigns,'nccCampaignId',nv.campaignId,'campaign');
+  if(nv.adgroups)body+='<h3>② 광고그룹 · 누르면 '+c.rank+'위 평균 입찰가를 계산합니다</h3>'+pickList(nv.adgroups,'nccAdgroupId',nv.adgroupId,'adgroup');
+  if(nv.rows){
+    const todo=nv.rows.filter(r=>r.change);
+    body+='<h3>③ 적용할 입찰가 · 목표 '+c.rank+'위 · 상한 '+won(c.cap)+'</h3>'
+      +(nv.rows.length?table(['키워드','현재','PC '+c.rank+'위 평균','적용할 값'],nv.rows.map(r=>[h(r.keyword),r.now?won(r.now):'그룹 입찰가',r.avg?won(r.avg):'조회 안 됨',r.next?won(r.next)+(r.capped?' '+pill('상한 적용','warn'):'')+(r.change?'':' '+pill('변경 없음')):'—']))
+      +'<p class="hint">평균 입찰가가 상한보다 높은 키워드는 상한까지만 올립니다. 그 키워드는 목표 순위에 못 미칠 수 있습니다.</p><div class="actions">'+(todo.length?button('입찰가 '+todo.length+'개 적용','data-nv="apply"','primary'):pill('바꿀 키워드가 없습니다','good'))+'</div>':empty('이 광고그룹에는 키워드가 없습니다.'));
+  }
+  return '<section class="panel" id="naver-panel" tabindex="-1"><h2>'+badge('calc')+'입찰 자동 설정</h2><p class="hint">목표 순위와 상한은 위 자동 세팅에서 바꿉니다. 지금: '+c.rank+'위 · 클릭당 '+won(c.cap)+'</p>'+status+body+'<div class="actions">'+button('연결 해제','data-nv="disconnect"','mini')+'</div></section>';
 }
 function home(){
   const done=checks.filter(([id])=>state.check[id]).length;
@@ -285,7 +355,7 @@ function home(){
   const first=missing?button('순위 기록','data-track="'+h(missing)+'"','primary'):
     pending&&pending.baseline?button('같은 조건으로 측정','data-change-repeat="'+h(pending.id)+'"','primary'):
     button('플레이스 진단','data-go="profile"','primary');
-  return '<section class="hero"><div><h1>플레이스 운영 현황</h1><p>'+h(configured?'주력 검색어의 순위를 확인하고 다음 개선 항목을 점검하세요.':'플레이스 주소와 주력 검색어를 등록하면 첫 순위를 기록할 수 있습니다.')+'</p></div>'+heroArt+'</section>'+autoPanel()
+  return '<section class="hero"><div><h1>플레이스 운영 현황</h1><p>'+h(configured?'주력 검색어의 순위를 확인하고 다음 개선 항목을 점검하세요.':'플레이스 주소와 주력 검색어를 등록하면 첫 순위를 기록할 수 있습니다.')+'</p></div>'+heroArt+'</section>'+autoPanel()+naverPanel()
     +(!configured?setupPanel():card('오늘 할 일','<div class="step-list">'
     +task(missing?missing+' 첫 순위 기록':pending?'변경한 항목 다시 측정':next?next[1]+' 점검':'주력 검색어 재측정',
       missing?'네이버에서 자연 노출 결과를 확인합니다.':pending?pending.note:next?guides[next[0]][0]:'이전 관측과 같은 기기·위치·지면에서 비교합니다.',first)
@@ -543,6 +613,12 @@ document.addEventListener('submit',event=>{
   event.preventDefault();
   const data=new FormData(form);
   const v=Object.fromEntries([...data].map(([k,value])=>[k,trim(value)]));
+  if(kind==='naver'){
+    nv.creds={apiKey:v.apiKey,secret:v.secret,customerId:v.customerId};
+    if(data.get('remember'))localStorage.setItem(NAVER_KEY,JSON.stringify(nv.creds));else localStorage.removeItem(NAVER_KEY);
+    nvRun('연결을 확인하는 중',async()=>{nv.campaigns=(await nvCall('campaigns')).campaigns;});
+    return;
+  }
   if(kind==='auto'){
     const regions=split(v.regions).slice(0,8), types=data.getAll('atype').filter(t=>autoTypes[t]);
     const budget=num(v.budget), cap=num(v.cap);
@@ -721,6 +797,7 @@ document.addEventListener('click',event=>{
     saveDrafts();go('ranks');setTimeout(()=>scrollSection('change-log'),50);
   }
   if(b.dataset.action)action(b.dataset.action);
+  if(b.dataset.nv)nvAction(b.dataset.nv,b.dataset.id);
   if(b.dataset.seed){const form=$('form[data-form=ranks]');form.elements.keyword.value=b.dataset.seed;stashDraft(form);}
   if(b.dataset.edit){editPlan=b.dataset.edit;render();}
   if(b.dataset.copyPlan){const p=state.plans.find(r=>r.id===b.dataset.copyPlan);if(p)copy(planText(p));}
