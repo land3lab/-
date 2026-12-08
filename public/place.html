@@ -59,7 +59,7 @@ a{color:#0a7d3f}.sidebar{background:#0f1a2e}.tab{border-radius:12px;padding:12px
   <footer id="sidebar-sync">저장 상태 확인 중</footer>
 </aside>
 <div>
-  <header class="top"><strong id="office-name"></strong><div class="actions"><a class="btn mini" data-login hidden href="/place">로그인</a><a class="btn mini" href="/place-guide.html">사용설명서</a><button class="btn mini" data-go="optimizer">최적화 도구</button><button class="btn mini" data-go="reports">광고 성과</button><button class="btn mini" data-go="settings">설정</button></div></header>
+  <header class="top"><strong id="office-name"></strong><div class="actions"><a class="btn mini" data-login hidden href="/place">로그인</a><span class="top-pill" id="me" hidden></span><a class="btn mini" href="/place-guide.html">사용설명서</a><button class="btn mini" data-go="optimizer">최적화 도구</button><button class="btn mini" data-go="reports">광고 성과</button><button class="btn mini" data-go="settings">설정</button><button class="btn mini" id="logout" type="button" hidden>로그아웃</button></div></header>
   <main class="main" id="view"></main>
 </div>
 </div>
@@ -970,7 +970,9 @@ function mergedState(base,local,remote){
   result.reports=uniqueRecent(result.reports,row=>JSON.stringify([row.date,row.type,row.group]));
   return result;
 }
+let syncReady=false; // 누가 로그인했는지 확인하기 전에는 계정과 맞추지 않습니다.
 function scheduleSync(delay=1500){
+  if(!syncReady)return;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(syncState,delay);
 }
@@ -1639,8 +1641,36 @@ window.addEventListener('focus',()=>scheduleSync(50));
 window.addEventListener('online',()=>scheduleSync(50));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync(50);});
 render();
-scheduleSync(50);
-nvStatus();
+// 로그인한 사람의 이름을 보여 주고, 다른 계정으로 바뀌었으면 이 기기에 남은 이전 계정 기록을 비웁니다.
+const USER_KEY='land3-place-user';
+const LOCAL_KEYS=[KEY,DRAFT_KEY,SYNC_KEY,NAVER_KEY];
+async function whoAmI(){
+  try{
+    const r=await fetch('/api/auth/get-session',{cache:'no-store'});
+    const user=r.ok?(await r.json())?.user:null;
+    if(!user)return;
+    const before=localStorage.getItem(USER_KEY);
+    if(before&&before!==user.email){
+      LOCAL_KEYS.forEach(k=>localStorage.removeItem(k));
+      localStorage.setItem(USER_KEY,user.email);
+      location.reload();
+      await new Promise(()=>{});
+    }
+    localStorage.setItem(USER_KEY,user.email);
+    const me=$('#me');
+    me.textContent=(user.name||'로그인 회원')+'님';
+    me.hidden=false;
+    $('#logout').hidden=false;
+  }catch{}
+}
+$('#logout').addEventListener('click',async()=>{
+  if(!window.confirm('로그아웃할까요? 이 기기에 남은 기록은 지우고, 계정에 저장된 기록은 그대로 둡니다.'))return;
+  try{await syncState();}catch{}
+  try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});}catch{}
+  [...LOCAL_KEYS,USER_KEY].forEach(k=>localStorage.removeItem(k));
+  location.replace('/place');
+});
+whoAmI().finally(()=>{syncReady=true;scheduleSync(50);nvStatus();});
 </script>
 </body>
 </html>
