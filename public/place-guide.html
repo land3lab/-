@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>랜드3 플레이스 운영실 사용설명서</title>
+<meta name="description" content="공인중개사 사무소의 네이버 플레이스 점검, 순위 기록, 광고 초안, 광고 성과 계산을 순서대로 안내합니다.">
+<style>
+:root{color-scheme:light;--ink:#15233a;--muted:#52637a;--line:#dce4ee;--blue:#243cb6;--navy:#111f35;--orange:#ffab6e;--bg:#f2f5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--blue)}
+a:focus-visible,summary:focus-visible{outline:3px solid #5671e2;outline-offset:3px}
+header.hero{background:var(--navy);color:#fff;padding:30px 20px 34px}
+header.hero .in,main{max-width:860px;margin:0 auto}
+header.hero h1{margin:6px 0 8px;font-size:clamp(24px,5vw,34px);letter-spacing:-.03em;text-wrap:balance}
+header.hero p{margin:0;color:#c9d5e8;max-width:60ch}
+.back{display:inline-block;margin-top:18px;background:var(--orange);color:#222842;font-weight:800;text-decoration:none;border-radius:10px;padding:10px 16px}
+.kicker{color:var(--orange);font-weight:800;font-size:14px}
+main{padding:22px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+nav.toc strong{display:block;margin-bottom:4px}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:21px;letter-spacing:-.02em}
+h3{margin:18px 0 6px;font-size:17px}
+p{margin:6px 0 10px;max-width:68ch}
+ol,ul{margin:6px 0 10px;padding-left:22px}
+li{margin:4px 0}
+.note{background:#fff5ec;border-left:4px solid var(--orange);border-radius:8px;padding:10px 14px;margin:12px 0}
+.where{display:inline-block;background:#e9eefb;color:var(--blue);border-radius:6px;padding:1px 8px;font-weight:700;font-size:14px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:14px;white-space:nowrap}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-weight:700;cursor:pointer}
+@media(max-width:600px){nav.toc ol{columns:1}section{padding:16px}}
+@media print{header.hero{background:#fff;color:#000}header.hero p{color:#333}.back,nav.toc{display:none}section{border:0;padding:0 0 12px;break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <span class="kicker">공인중개사 검색 마케팅</span>
+  <h1>랜드3 플레이스 운영실 사용설명서</h1>
+  <p>네이버 플레이스를 고치고, 순위가 달라졌는지 확인하고, 광고를 준비해 성과를 계산하는 순서를 안내합니다.</p>
+  <a class="back" href="/place.html">운영실 열기</a>
+</div></header>
+<main>
+<nav class="toc" aria-label="목차"><strong>목차</strong><ol>
+  <li><a href="#about">이 앱이 하는 일</a></li>
+  <li><a href="#start">처음 5분 설정</a></li>
+  <li><a href="#goal">목표를 고르면 추천받기</a></li>
+  <li><a href="#profile">플레이스 진단</a></li>
+  <li><a href="#ranks">검색 순위 기록</a></li>
+  <li><a href="#plans">광고 설계</a></li>
+  <li><a href="#url">도착 페이지 URL에 넣을 것</a></li>
+  <li><a href="#reports">광고 성과</a></li>
+  <li><a href="#law">표시·광고 의무</a></li>
+  <li><a href="#backup">저장·백업·기기 간 동기화</a></li>
+  <li><a href="#weekly">주간 운영 순서</a></li>
+  <li><a href="#faq">자주 묻는 질문</a></li>
+</ol></nav>
+
+<section id="about">
+<h2>1. 이 앱이 하는 일</h2>
+<p>사무소의 네이버 플레이스와 검색광고를 <strong>기록하고 준비하는 운영 수첩</strong>입니다. 하고 싶은 일을 고르면 키워드·소개글·광고 문구 초안을 만들어 줍니다.</p>
+<div class="tablewrap"><table>
+<tr><th>하는 일</th><th>하지 않는 일</th></tr>
+<tr><td>플레이스 점검 항목과 고치는 방법 안내<br>순위·변경 기록과 전후 비교<br>광고그룹 초안과 입력 점검<br>클릭률·클릭당 비용·상담당 비용 계산</td>
+<td>네이버 순위 자동 조회<br>광고 등록·결제·입찰가 변경<br>네이버 계정 접속<br>상위 노출 보장</td></tr>
+</table></div>
+<p class="note">순위와 광고 수치는 직접 확인해서 적습니다. 광고 등록과 결제는 네이버 광고주센터에서 직접 하세요.</p>
+</section>
+
+<section id="start">
+<h2>2. 처음 5분 설정</h2>
+<ol>
+<li><span class="where">설정</span>에서 사무소명, 기준 지역, 세부 활동지역, 주력 업무를 적습니다. 추천 키워드와 문구가 모두 이 내용으로 만들어집니다.</li>
+<li>같은 화면에 <strong>소재지, 연락처, 등록번호, 개업공인중개사 성명</strong>을 적습니다. 광고에 넣어야 하는 표시사항 한 줄이 자동으로 만들어집니다.</li>
+<li>네이버 플레이스 주소와 추적할 검색어를 3개까지 등록합니다. 예: 「봉천동 부동산」, 「서울대입구역 원룸」.</li>
+<li><span class="where">검색 순위</span>에서 첫 순위를 적습니다. 이후 모든 비교의 기준이 됩니다.</li>
+</ol>
+</section>
+
+<section id="goal">
+<h2>3. 목표를 고르면 추천받기</h2>
+<p><span class="where">최적화 도구 › 목표별 추천</span>에서 하고 싶은 일을 고르면 앱이 초안을 완성합니다.</p>
+<div class="tablewrap"><table>
+<tr><th>고르는 목표</th><th>만들어지는 것</th><th>확인할 숫자</th></tr>
+<tr><td>검색에서 우리 사무소를 더 잘 찾게</td><td>대표 키워드, 플레이스 소개글</td><td>자연 노출 순위, 길찾기·문의</td></tr>
+<tr><td>검색광고를 시작</td><td>광고그룹, 파워링크 문구 A/B/C</td><td>클릭률, 상담당 비용</td></tr>
+<tr><td>방문을 상담으로 연결</td><td>상담 안내·문의·예약 문구</td><td>문의 건수, 상담 전환율</td></tr>
+<tr><td>광고비와 상담 건수를 미리 계산</td><td>30일 비용·상담 예측</td><td>실제 클릭당 비용과 대조</td></tr>
+<tr><td>집주인·임대인의 매물 접수 늘리기</td><td>매물 접수 안내 문구</td><td>접수 건수, 접수 경로</td></tr>
+<tr><td>블로그 글로 지역 고객 모으기</td><td>블로그 도착 글 초안</td><td>글을 본 뒤의 전화·톡톡 문의</td></tr>
+</table></div>
+<p>결과가 마음에 들면 <strong>추천 완성본을 운영실에 저장</strong>을 누릅니다. 초안이므로 실제 매물·가격·일정은 사실과 맞게 고쳐 쓰세요.</p>
+</section>
+
+<section id="profile">
+<h2>4. 플레이스 진단</h2>
+<p>8개 항목을 하나씩 열면 <strong>고치는 방법, 복사해 쓸 예시, 어디에 영향을 주는지</strong>가 나옵니다. 네이버 스마트플레이스에서 고친 뒤 체크하세요.</p>
+<ul>
+<li>사무소 정보·등록번호 / 사무소·매물 사진 / 대표 키워드 / 상세 소개·찾아오는 길</li>
+<li>문의·예약 동선 / 매물·시세 소식 / 의뢰인 후기·답변 / 노출 기준 기록</li>
+</ul>
+<p>고친 날에는 <strong>변경 기록</strong>을 남깁니다. 나중에 어떤 수정이 효과가 있었는지 알 수 있습니다.</p>
+</section>
+
+<section id="ranks">
+<h2>5. 검색 순위 기록</h2>
+<ol>
+<li>네이버에서 검색어를 직접 검색합니다.</li>
+<li>내 사무소가 <strong>자연 노출 / 플레이스광고 / 파워링크</strong> 중 어디에 몇 번째로 보이는지 따로 적습니다.</li>
+<li>보이지 않으면 「미노출」을 고르고 몇 번째까지 확인했는지 적습니다.</li>
+<li>플레이스를 고치고 며칠 뒤 <strong>같은 검색어·기기·위치</strong>로 다시 측정합니다. 변경 전후가 나란히 표시됩니다.</li>
+</ol>
+<p class="note">네이버 순위는 검색 위치와 기기에 따라 달라집니다. 조건을 똑같이 맞춰야 비교가 됩니다.</p>
+</section>
+
+<section id="plans">
+<h2>6. 광고 설계</h2>
+<p>광고주센터에 등록하기 전에 캠페인·광고그룹·문구를 미리 정리하는 곳입니다.</p>
+<div class="tablewrap"><table>
+<tr><th>입력 칸</th><th>무엇을 넣나요</th></tr>
+<tr><td>광고 유형</td><td>플레이스광고는 지도 목록의 광고 자리, 파워링크는 통합검색 상단의 광고 자리입니다.</td></tr>
+<tr><td>캠페인명·광고그룹명</td><td>내가 알아볼 이름입니다. 지역과 매물 유형으로 나누면 성과를 비교하기 쉽습니다. 예: 「서울대입구 아파트 매매」.</td></tr>
+<tr><td>광고 키워드</td><td>파워링크가 뜰 검색어입니다. 「지역 + 매물 유형 + 거래 형태」처럼 구체적으로 적으세요.</td></tr>
+<tr><td>일예산</td><td>하루에 쓸 최대 금액입니다. 닿으면 그날 광고가 멈춥니다.</td></tr>
+<tr><td>기본 입찰가</td><td>클릭 한 번에 낼 최대 금액입니다. 광고주센터에서 확인한 값을 넣으세요.</td></tr>
+<tr><td>도착 페이지 URL</td><td>광고를 누른 고객이 보게 될 화면의 주소입니다. 아래 7번을 보세요.</td></tr>
+<tr><td>소재 A / B</td><td>광고에 보이는 제목과 설명입니다. 두 가지를 함께 돌려 비교합니다.</td></tr>
+</table></div>
+<p><strong>키워드·문구 초안 만들기</strong>를 누르면 설정의 지역·업무로 칸이 채워집니다. 점검 문구가 모두 없어지면 <strong>초안 복사</strong>로 광고주센터에 옮겨 적으세요.</p>
+</section>
+
+<section id="url">
+<h2>7. 도착 페이지 URL에 넣을 것</h2>
+<p>광고를 누른 고객이 <strong>처음 보게 되는 화면의 인터넷 주소</strong>입니다. 광고 유형에 따라 다릅니다.</p>
+<div class="tablewrap"><table>
+<tr><th>광고 유형</th><th>넣을 주소</th><th>예</th></tr>
+<tr><td>플레이스광고</td><td>내 네이버 플레이스 주소</td><td>설정에 등록한 플레이스 주소. 「내 플레이스 주소 넣기」 버튼으로 채워집니다.</td></tr>
+<tr><td>파워링크</td><td>그 광고그룹의 지역·매물 유형을 설명하는 블로그 글이나 홈페이지 주소</td><td>「서울대입구 아파트 매매」 광고 → 아파트 매매 상담을 안내하는 블로그 글 주소</td></tr>
+</table></div>
+<ul>
+<li>주소는 <code>https://</code>로 시작하는 전체 주소를 붙여 넣습니다.</li>
+<li>광고 문구와 도착 화면의 내용이 같아야 합니다. 원룸 광고를 눌렀는데 상가 글이 나오면 바로 나가고 광고비만 쓰입니다.</li>
+<li>아직 알맞은 글이 없으면 비워 두고 저장해도 됩니다. <span class="where">최적화 도구</span>에서 「블로그 글로 지역 고객 모으기」를 골라 글 초안부터 만드세요.</li>
+<li>파워링크에 쓰는 주소는 네이버 광고주센터에 비즈채널로 등록해야 합니다.</li>
+</ul>
+</section>
+
+<section id="reports">
+<h2>8. 광고 성과</h2>
+<p>광고주센터의 노출·클릭·광고비와 그날의 실제 상담 건수를 적으면 네 가지 숫자가 계산됩니다.</p>
+<div class="tablewrap"><table>
+<tr><th>숫자</th><th>계산</th><th>뜻</th></tr>
+<tr><td>클릭률 (CTR)</td><td>클릭 ÷ 노출</td><td>광고를 본 사람 중 누른 비율. 낮으면 문구를 바꿉니다.</td></tr>
+<tr><td>클릭당 비용 (CPC)</td><td>광고비 ÷ 클릭</td><td>한 번 눌릴 때 든 돈. 높으면 키워드와 입찰가를 봅니다.</td></tr>
+<tr><td>상담 전환율</td><td>상담 ÷ 클릭</td><td>누른 사람 중 문의한 비율. 낮으면 도착 페이지를 봅니다.</td></tr>
+<tr><td>상담당 비용 (CPA)</td><td>광고비 ÷ 상담</td><td>상담 한 건을 얻는 데 든 돈. 목표와 비교합니다.</td></tr>
+</table></div>
+<p>예시(실제 수치 아님): 노출 2,000 · 클릭 50 · 광고비 40,000원 · 상담 4건 → 클릭률 2.5%, 클릭당 800원, 전환율 8.0%, 상담당 10,000원.</p>
+<p>기록은 CSV 파일로 내려받아 엑셀에서 열 수 있습니다.</p>
+</section>
+
+<section id="law">
+<h2>9. 표시·광고 의무</h2>
+<p>중개대상물을 표시·광고할 때는 공인중개사법 제18조의2와 같은 법 시행령 제17조의2에 따라 다음을 밝혀야 합니다.</p>
+<ul>
+<li>중개사무소의 명칭, 소재지, 연락처, 등록번호</li>
+<li>개업공인중개사의 성명(법인은 대표자 성명)</li>
+<li>중개보조원에 관한 사항은 적을 수 없습니다.</li>
+<li>인터넷 매물 광고에는 소재지, 면적, 가격, 중개대상물 종류, 거래 형태를 적고, 건축물은 총 층수, 사용승인일, 방향, 방·욕실 수, 입주가능일, 주차대수, 관리비도 적습니다.</li>
+<li>없는 매물, 거래할 수 없는 매물, 사실과 다르거나 부풀린 내용은 광고할 수 없습니다.</li>
+</ul>
+<p>앱은 설정에 적은 내용으로 표시사항 한 줄을 만들고, 빠진 항목이 있으면 광고 설계 화면에 알려 줍니다.</p>
+<p class="note">이 안내는 참고용입니다. 세부 기준은 국토교통부 고시와 최신 법령을 확인하세요.</p>
+</section>
+
+<section id="backup">
+<h2>10. 저장·백업·기기 간 동기화</h2>
+<ul>
+<li>입력한 내용은 지금 쓰는 기기의 브라우저에 자동 저장됩니다. 작성 중인 칸도 임시 저장됩니다.</li>
+<li><span class="where">설정</span>에서 <strong>백업 다운로드</strong>(JSON 파일)와 <strong>백업 불러오기</strong>를 할 수 있습니다. 기기를 바꾸거나 브라우저 기록을 지우기 전에 받아 두세요.</li>
+<li>로그인하면 휴대폰과 PC의 기록을 맞춥니다. 화면에 「계정 저장소가 연결되지 않아 이 기기에만 저장됩니다」로 나오면 아직 서버 저장소가 연결되지 않은 것이므로 백업 파일을 쓰세요.</li>
+</ul>
+</section>
+
+<section id="weekly">
+<h2>11. 주간 운영 순서</h2>
+<ol>
+<li><strong>월요일</strong> — 추적 검색어 순위를 같은 조건으로 측정합니다.</li>
+<li><strong>주중</strong> — 플레이스 진단에서 한 항목을 고치고 변경 기록을 남깁니다. 매물·시세 소식을 올립니다.</li>
+<li><strong>광고 집행일</strong> — 광고주센터 수치와 상담 건수를 광고 성과에 적습니다.</li>
+<li><strong>금요일</strong> — 상담당 비용을 목표와 비교하고 다음 주에 바꿀 한 가지를 정합니다.</li>
+</ol>
+</section>
+
+<section id="faq">
+<h2>12. 자주 묻는 질문</h2>
+<details><summary>순위를 자동으로 가져올 수 없나요?</summary><p>현재는 직접 검색해서 적습니다. 네이버 순위는 위치와 기기에 따라 달라 자동 수집 값과 실제 화면이 다를 수 있습니다.</p></details>
+<details><summary>앱에서 광고가 바로 등록되나요?</summary><p>아닙니다. 초안만 만듭니다. 등록·결제·입찰은 네이버 광고주센터에서 직접 하세요.</p></details>
+<details><summary>추천 문구를 그대로 써도 되나요?</summary><p>초안입니다. 실제 매물, 가격, 일정, 사무소 사실과 맞는지 확인하고 표시사항을 넣은 뒤 쓰세요.</p></details>
+<details><summary>휴대폰에서 쓴 기록이 PC에 안 보여요.</summary><p>두 기기에서 같은 계정으로 로그인했는지 확인하세요. 동기화 저장소가 연결되기 전에는 백업 파일을 내려받아 다른 기기에서 불러오면 됩니다.</p></details>
+<details><summary>이 설명서를 인쇄할 수 있나요?</summary><p>브라우저의 인쇄 메뉴로 인쇄하거나 PDF로 저장할 수 있습니다.</p></details>
+</section>
+</main>
+</body>
+</html>
