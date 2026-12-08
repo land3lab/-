@@ -36,8 +36,10 @@ const googleId = optionalEnvironmentVariable("GOOGLE_CLIENT_ID");
 const googleSecret = optionalEnvironmentVariable("GOOGLE_CLIENT_SECRET");
 const kakaoId = optionalEnvironmentVariable("KAKAO_CLIENT_ID");
 const kakaoSecret = optionalEnvironmentVariable("KAKAO_CLIENT_SECRET");
-const naverId = optionalEnvironmentVariable("NAVER_CLIENT_ID");
-const naverSecret = optionalEnvironmentVariable("NAVER_CLIENT_SECRET");
+// 네이버 로그인은 네이버 검수 승인 전까지 꺼 둡니다. 다시 켜려면 NAVER_LOGIN_ENABLED=1 을 등록합니다.
+const naverOn = optionalEnvironmentVariable("NAVER_LOGIN_ENABLED") === "1";
+const naverId = naverOn ? optionalEnvironmentVariable("NAVER_CLIENT_ID") : undefined;
+const naverSecret = naverOn ? optionalEnvironmentVariable("NAVER_CLIENT_SECRET") : undefined;
 
 export type PlaceLoginProvider = "naver" | "kakao" | "google";
 
