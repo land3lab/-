@@ -14,7 +14,7 @@ import { authClient } from "@/lib/auth-client";
 
 const AGENT_NAME = "jrrealestate";
 
-export function SignIn() {
+export function SignIn({ callbackURL = "/" }: { readonly callbackURL?: string } = {}) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -23,7 +23,7 @@ export function SignIn() {
     setError(undefined);
     try {
       const result = await authClient.signIn.social({
-        callbackURL: "/",
+        callbackURL,
         provider: "vercel",
       });
       if (!result.error) return;

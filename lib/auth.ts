@@ -25,6 +25,29 @@ function requireEnvironmentVariable(name: string): string {
   throw new Error(`Missing required environment variable: ${name}`);
 }
 
+function optionalEnvironmentVariable(name: string): string | undefined {
+  return process.env[name] || undefined;
+}
+
+// 플레이스 운영실 로그인: 구글·카카오·네이버 중 키가 등록된 것만 켭니다.
+// 카카오·네이버는 이메일 제공이 선택 항목이라, 회원번호로 만든 내부 주소를 계정 구분값으로 씁니다.
+// (다른 서비스에 같은 이메일로 가입한 사람이 남의 기록을 열 수 없게 하는 목적도 있습니다.)
+const googleId = optionalEnvironmentVariable("GOOGLE_CLIENT_ID");
+const googleSecret = optionalEnvironmentVariable("GOOGLE_CLIENT_SECRET");
+const kakaoId = optionalEnvironmentVariable("KAKAO_CLIENT_ID");
+const kakaoSecret = optionalEnvironmentVariable("KAKAO_CLIENT_SECRET");
+const naverId = optionalEnvironmentVariable("NAVER_CLIENT_ID");
+const naverSecret = optionalEnvironmentVariable("NAVER_CLIENT_SECRET");
+
+export type PlaceLoginProvider = "naver" | "kakao" | "google";
+
+/** 로그인 화면에 보여 줄 버튼 목록. */
+export const placeLoginProviders: readonly PlaceLoginProvider[] = [
+  ...(naverId && naverSecret ? (["naver"] as const) : []),
+  ...(kakaoId && kakaoSecret ? (["kakao"] as const) : []),
+  ...(googleId && googleSecret ? (["google"] as const) : []),
+];
+
 export const auth = betterAuth({
   baseURL: {
     allowedHosts: getAllowedHosts(),
@@ -46,5 +69,32 @@ export const auth = betterAuth({
       clientId: requireEnvironmentVariable("VERCEL_APP_CLIENT_ID"),
       clientSecret: requireEnvironmentVariable("VERCEL_APP_CLIENT_SECRET"),
     },
+    ...(googleId && googleSecret ? { google: { clientId: googleId, clientSecret: googleSecret } } : {}),
+    ...(kakaoId && kakaoSecret
+      ? {
+          kakao: {
+            clientId: kakaoId,
+            clientSecret: kakaoSecret,
+            disableDefaultScope: true,
+            scope: ["profile_nickname"],
+            mapProfileToUser: (profile: { id: number | string }) => ({
+              email: `kakao-${profile.id}@login.land3.invalid`,
+              emailVerified: true,
+            }),
+          },
+        }
+      : {}),
+    ...(naverId && naverSecret
+      ? {
+          naver: {
+            clientId: naverId,
+            clientSecret: naverSecret,
+            mapProfileToUser: (profile: { response?: { id?: string } }) => ({
+              email: `naver-${profile.response?.id}@login.land3.invalid`,
+              emailVerified: true,
+            }),
+          },
+        }
+      : {}),
   },
 });
