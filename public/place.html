@@ -47,6 +47,12 @@ a{color:#0a7d3f}.sidebar{background:#0f1a2e}.tab{border-radius:12px;padding:12px
 .ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ai-head h2{margin:0}
 .tab b{font-weight:inherit}.t-short{display:none}.top-pill{white-space:nowrap}
 @media(max-width:700px){.t-full{display:none}.t-short{display:block}.top{flex-wrap:wrap}.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr));background:#0f1a2e}.tab{border-radius:10px;font-size:12.5px}.tab[aria-current=page]{box-shadow:none}.top-pill{font-size:13px;padding:4px 10px}}
+.fold{margin-bottom:14px}.fold>summary{cursor:pointer;font-weight:750;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px}.fold[open]>summary{margin-bottom:10px}.fold summary small{color:var(--muted);font-weight:500;margin-left:8px;font-size:13px}.fold.inner{margin:12px 0}.fold.inner>summary{background:#f6f9fc;padding:11px 14px}
+.explain>summary{cursor:pointer;font-weight:750;color:#0a7d3f}.explain[open]>summary{margin-bottom:8px}
+.tab-more{display:none}#more-sheet{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:6;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #0f1a2e40;padding:8px;display:grid;gap:6px}#more-sheet[hidden]{display:none}#more-sheet .btn{justify-content:center;text-align:center;padding:13px;font-size:15px}
+@media(min-width:701px){.explain>summary{display:none}#more-sheet{display:none}}
+@media(min-width:1051px){.panel>form,.fold>.panel>form{max-width:860px}}
+@media(max-width:700px){.sidebar nav{grid-template-columns:repeat(6,minmax(0,1fr))}.tab-more{display:grid}.top .actions .btn{display:none}.top .actions .btn[data-login]:not([hidden]){display:inline-flex}.hero{padding:15px 17px;margin-bottom:12px}.hero h1{font-size:21px;margin-bottom:0}.hero p{font-size:14px;margin-top:5px}.hero-art{display:none}.explain{padding:10px 14px}}
 </style>
 <link rel="icon" href="/land3-mark.png">
 <link rel="apple-touch-icon" href="/land3-mark.png">
@@ -57,6 +63,7 @@ a{color:#0a7d3f}.sidebar{background:#0f1a2e}.tab{border-radius:12px;padding:12px
 <meta name="apple-mobile-web-app-title" content="플레이스 운영실">
 </head>
 <body>
+<div id="more-sheet" hidden><button class="btn" type="button" data-go="optimizer">최적화 도구</button><button class="btn" type="button" data-go="reports">광고 성과</button><button class="btn" type="button" data-go="settings">설정</button><a class="btn" href="/place-guide.html">사용설명서</a><button class="btn" type="button" data-more-logout hidden>로그아웃</button></div>
 <div class="shell">
 <aside class="sidebar">
   <div class="brand"><img class="logo" src="/land3-mark.png" alt="랜드3 연구소 로고" width="41" height="41"><div>랜드3 플레이스 운영실<small>공인중개사 검색 마케팅</small></div></div>
@@ -293,7 +300,7 @@ function autoPanel(){
     +field('③ 하루 광고 예산 · 원','budget',d.budget??c.budget,{type:'number',required:true,min:1000})
     +field('목표 순위','rank',(d.rank||c.rank+'위'),{items:['1위','2위','3위']})
     +field('클릭 1번에 낼 수 있는 최대 금액 · 원','cap',d.cap??c.cap,{type:'number',required:true,min:70})
-    +'</div><p class="hint">강의 기준 기본값: 하루 10,000원, 3위, 클릭당 1,500원. 1위는 2·3위보다 몇 배 비싼 경우가 많아, 3위에 소재와 확장소재를 꽉 채우는 쪽을 권합니다.</p><div class="formmsg" role="alert"></div><div class="actions">'+submit(c.at?'다시 자동 세팅':'강의 기준으로 전체 자동 세팅')+'<a class="btn" href="/place-guide.html#video">실행 영상 보기</a></div></form>');
+    +'</div><p class="hint">강의 기준 기본값: 하루 10,000원, 3위, 클릭당 1,500원. 1위는 2·3위보다 몇 배 비싼 경우가 많아, 3위에 소재와 확장소재를 꽉 채우는 쪽을 권합니다.</p><p class="hint"><b>버튼을 누르면</b> 플레이스 대표 키워드 5개와 파워링크 광고그룹·키워드·문구 초안이 이 앱 안에 만들어집니다. 이 버튼으로는 광고가 등록되거나 광고비가 나가지 않습니다.</p><div class="formmsg" role="alert"></div><div class="actions">'+submit(c.at?'다시 자동 세팅':'강의 기준으로 전체 자동 세팅')+'<a class="btn" href="/place-guide.html#video">실행 영상 보기</a></div></form>');
   if(!c.at||!c.types.length)return form;
   const groups=autoGroups(c), top=autoTop5(c), total=groups.reduce((n,g)=>n+g.words.length,0);
   const result='<section class="panel" id="auto-result" tabindex="-1"><h2>세팅 결과 · '+h(c.at)+'</h2><div class="autogrid">'
@@ -366,6 +373,13 @@ function nvAction(name,id){
     });
   }
 }
+// 접어 둔 상자를 다시 그려도 열림 상태가 유지되게 기억합니다.
+const folds={};
+document.addEventListener('toggle',event=>{const key=event.target.dataset?.fold;if(key)folds[key]=event.target.open;},true);
+function naverFold(){
+  const open=nv.campaigns||nv.busy||nv.error?true:folds.naver??Boolean(nv.saved||nv.creds);
+  return '<details class="fold" data-fold="naver"'+(open?' open':'')+'><summary>광고 계정 연결 · 입찰 자동 설정<small>선택 · 광고를 이미 하고 있을 때</small></summary>'+naverPanel()+'</details>';
+}
 function naverPanel(){
   const c=autoCfg();
   const status=(nv.busy?'<p class="hint" role="status">'+h(nv.busy)+'…</p>':'')+(nv.error?'<p class="formmsg" role="alert">'+h(nv.error)+'</p>':'');
@@ -427,13 +441,13 @@ function home(){
   const first=missing?button('순위 기록','data-track="'+h(missing)+'"','primary'):
     pending&&pending.baseline?button('같은 조건으로 측정','data-change-repeat="'+h(pending.id)+'"','primary'):
     button('플레이스 진단','data-go="profile"','primary');
-  return '<section class="hero"><div><h1>플레이스 운영 현황</h1><p>'+h(configured?'주력 검색어의 순위를 확인하고 다음 개선 항목을 점검하세요.':'플레이스 주소와 주력 검색어를 등록하면 첫 순위를 기록할 수 있습니다.')+'</p></div>'+heroArt+'</section>'+autoPanel()+naverPanel()
+  return '<section class="hero"><div><h1>플레이스 운영 현황</h1><p>'+h(configured?'주력 검색어의 순위를 확인하고 다음 개선 항목을 점검하세요.':'플레이스 주소와 주력 검색어를 등록하면 첫 순위를 기록할 수 있습니다.')+'</p></div>'+heroArt+'</section>'
     +(!configured?setupPanel():card('오늘 할 일','<div class="step-list">'
     +task(missing?missing+' 첫 순위 기록':pending?'변경한 항목 다시 측정':next?next[1]+' 점검':'주력 검색어 재측정',
       missing?'네이버에서 자연 노출 결과를 확인합니다.':pending?pending.note:next?guides[next[0]][0]:'이전 관측과 같은 기기·위치·지면에서 비교합니다.',first)
     +task('플레이스 변경 기록','대표 사진, 소개, 키워드 등 실제로 바꾼 항목을 남깁니다.',button('변경 기록','data-go="ranks" data-section="change-log"'))
     +task('광고 초안 준비','주력 지역과 상담 분야를 정해 광고 문구를 만듭니다.',button('광고 설계','data-go="plans"'))+'</div>'))
-    +'<div class="statusline" id="home-sync"></div><div class="stats">'+metric('진단 완료',done+' / '+checks.length,'자체 점검 기준')+metric('최근 자연 노출',top?rankName(top):'미기록',top?top.keyword:'검색 결과를 확인해 기록')+metric('이번 달 광고비',thisMonth.length?won(m.spend):'미기록','입력한 광고 성과 기준')+metric('이번 달 상담당 비용',ratio(m.spend,m.leads),thisMonth.length?'상담 '+fmt(m.leads)+'건':'상담 실적을 입력하면 계산')+'</div>'
+    +autoPanel()+naverFold()+'<div class="statusline" id="home-sync"></div><div class="stats">'+metric('진단 완료',done+' / '+checks.length,'자체 점검 기준')+metric('최근 자연 노출',top?rankName(top):'미기록',top?top.keyword:'검색 결과를 확인해 기록')+metric('이번 달 광고비',thisMonth.length?won(m.spend):'미기록','입력한 광고 성과 기준')+metric('이번 달 상담당 비용',ratio(m.spend,m.leads),thisMonth.length?'상담 '+fmt(m.leads)+'건':'상담 실적을 입력하면 계산')+'</div>'
     +'<div class="responsive-ranks">'+card('최근 노출 기록',rankTable(latest.slice(0,4),true)+compactRanks(latest.slice(0,4))+'<div class="actions">'+button('검색 순위 열기','data-go="ranks"')+'</div>')+'</div>'
     +card('강의와 운영 기준','<div class="actions">'+link(sources.first,'RSA 특강 1편')+link(sources.second,'RSA 특강 2편')+link(sources.place,'플레이스광고 도움말')+link(sources.extensions,'파워링크 확장소재 도움말')+'</div>');
 }
@@ -543,9 +557,11 @@ function plans(){
   const seed=prior||{type:'파워링크',campaign:'',group:'',region:split(state.office.area)[0]||state.office.region,service:split(state.office.service)[0]||'',keyword:'',budget:'',bid:'',url:'',landingTopic:'',title1:'',text1:'',title2:'',text2:'',extensions:[],excluded:''};
   const p={...seed,...drafts['plans:'+editPlan]};
   return head('광고 설계','플레이스광고와 파워링크의 캠페인·광고그룹을 각각 준비하세요.')
-  +'<div class="columns">'+card(prior?'광고그룹 수정':'광고그룹 초안','<form data-form="plans">'+draftStatus()+'<div class="actions">'+button('키워드·문구 초안 만들기','data-action="ad-draft"','primary')+'</div><div class="formgrid">'
-  +field('광고 유형','type',p.type,{items:adTypes,wide:true})+field('캠페인명','campaign',p.campaign,{required:true,max:80,placeholder:'예: 관악구 중개 상담'})+field('광고그룹명','group',p.group,{required:true,max:80,placeholder:'예: 서울대입구 아파트 매매'})
+  +'<div class="columns">'+card(prior?'광고그룹 수정':'광고그룹 초안','<form data-form="plans">'+draftStatus()+'<div class="actions">'+button('키워드·문구 초안 만들기','data-action="ad-draft"','primary')+'</div><p class="hint">지역과 업무만 확인하고 위 버튼을 누르면 나머지 칸이 채워집니다. 채워진 내용은 아래에서 고칠 수 있습니다.</p><div class="formgrid">'
+  +field('광고 유형','type',p.type,{items:adTypes,wide:true})
   +field('주력 지역','region',p.region,{required:true,max:60})+field('주력 업무·매물 유형','service',p.service,{required:true,max:60})
+  +'</div><details class="fold inner" data-fold="plan"'+((folds.plan??Boolean(prior||p.campaign||p.keyword||p.title1))?' open':'')+'><summary>세부 항목 직접 입력·수정<small>캠페인명, 키워드, 예산, 소재</small></summary><div class="formgrid">'
+  +field('캠페인명','campaign',p.campaign,{required:true,max:80,placeholder:'예: 관악구 중개 상담'})+field('광고그룹명','group',p.group,{required:true,max:80,placeholder:'예: 서울대입구 아파트 매매'})
   +'<div data-power class="wide">'+field('광고 키워드 · 줄바꿈 또는 쉼표로 구분','keyword',p.keyword,{textarea:true,max:6000,placeholder:'예: 서울대입구역 아파트 매매'})+'</div>'
   +'<div data-place class="wide">'+field('제외 검토 검색어','excluded',p.excluded,{max:450,placeholder:'실적을 보고 제외 여부를 검토할 검색어'})+'<p class="hint">플레이스광고는 사무소와 연관된 검색어에 자동 매칭됩니다. 입찰은 광고그룹 단위로 계획하세요.</p></div>'
   +field('일예산 · 원','budget',p.budget,{type:'number',required:true})+field('기본 입찰가 · 원','bid',p.bid,{type:'number',required:true})+field('도착 페이지 URL','url',p.url,{type:'url',wide:true,placeholder:'https://…'})
@@ -553,7 +569,7 @@ function plans(){
   +'<div data-power class="wide">'+field('실제 도착 페이지의 주제','landingTopic',p.landingTopic,{max:130,placeholder:'예: 서울대입구역 아파트 매매 상담 및 거래 절차'})+'</div>'
   +field('소재 A 제목','title1',p.title1,{max:80})+field('소재 A 설명','text1',p.text1,{max:220})
   +'<div data-power>'+field('소재 B 제목','title2',p.title2,{max:80})+'</div><div data-power>'+field('소재 B 설명','text2',p.text2,{max:220})+'</div>'
-  +'<details class="wide" data-power><summary>확장소재 후보 점검</summary><p class="hint">사용 가능한 소재를 골라 계획에 표시하세요. 실제 지원 여부와 심사는 광고주센터에서 확인하세요.</p>'+extensionNames.map(n=>'<label class="check"><input type="checkbox" name="ext" value="'+h(n)+'"'+(p.extensions.includes(n)?' checked':'')+'>'+h(n)+'</label>').join('')+'</details></div>'
+  +'<details class="wide" data-power><summary>확장소재 후보 점검</summary><p class="hint">사용 가능한 소재를 골라 계획에 표시하세요. 실제 지원 여부와 심사는 광고주센터에서 확인하세요.</p>'+extensionNames.map(n=>'<label class="check"><input type="checkbox" name="ext" value="'+h(n)+'"'+(p.extensions.includes(n)?' checked':'')+'>'+h(n)+'</label>').join('')+'</details></div></details>'
   +'<div class="formmsg" role="alert"></div><div class="actions">'+submit('광고 초안 저장')+(prior?button('새 초안','data-action="new-plan"'):'')+'</div></form>')
   +'<div>'+card('저장한 광고그룹',state.plans.length?state.plans.map(q=>{
     const flags=planChecks(q);
@@ -595,7 +611,8 @@ const explains={
 function explainBox(page){
   const e=explains[page];
   if(!e)return '';
-  return '<aside class="explain" aria-label="이 화면 설명"><dl><dt>'+icon('todo')+'여기서 할 일</dt><dd>'+h(e[0])+'</dd><dt>'+icon('effect')+'영향을 주는 것</dt><dd>'+h(e[1])+'</dd><dt>'+icon('next')+'끝나면</dt><dd>'+h(e[2])+'</dd></dl></aside>';
+  const open=folds.explain??matchMedia('(min-width:701px)').matches;
+  return '<details class="explain" data-fold="explain"'+(open?' open':'')+'><summary>이 화면에서 할 일 보기</summary><dl><dt>'+icon('todo')+'여기서 할 일</dt><dd>'+h(e[0])+'</dd><dt>'+icon('effect')+'영향을 주는 것</dt><dd>'+h(e[1])+'</dd><dt>'+icon('next')+'끝나면</dt><dd>'+h(e[2])+'</dd></dl></details>';
 }
 const effects={
   basic:"'지역 + 부동산', '지역 + 공인중개사' 검색에 연결되는지와 의뢰인의 신뢰. 등록번호와 대표 성명은 매물 광고에 반드시 밝혀야 하는 사항입니다.",
@@ -629,7 +646,9 @@ const views={ai,home,profile,ranks,plans,reports,settings,optimizer:()=>optimize
 function render(){
   const page=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'home';
   $('#office-name').innerHTML='<span class="top-pills"><span class="top-pill brandpill">'+icon('home')+h(state.office.name||'내 사무소')+'</span><span class="top-pill">플레이스 준비 <b>'+autoPlace.filter(([id])=>state.check[id]).length+'/'+autoPlace.length+'</b></span></span>';
-  $('#nav').innerHTML=Object.entries(pages).map(([id,[,title]])=>'<button class="tab" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'><span aria-hidden="true">'+icon(id)+'</span><b class="t-full">'+title+'</b><b class="t-short">'+({home:'현황',profile:'진단',ranks:'순위',plans:'광고',ai:'AI 문구'}[id]||title)+'</b></button>').join('');
+  $('#nav').innerHTML=Object.entries(pages).map(([id,[,title]])=>'<button class="tab" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'><span aria-hidden="true">'+icon(id)+'</span><b class="t-full">'+title+'</b><b class="t-short">'+({home:'현황',profile:'진단',ranks:'순위',plans:'광고',ai:'AI 문구'}[id]||title)+'</b></button>').join('')
+    +'<button class="tab tab-more" type="button" data-more aria-haspopup="true"'+(['optimizer','reports','settings'].includes(page)?' aria-current="page"':'')+'><span aria-hidden="true">'+icon('settings')+'</span><b>더보기</b></button>';
+  $('#more-sheet').hidden=true;
   if(needsOffice()&&page!=='settings'){$('#view').innerHTML=welcomePanel();syncLabel();rankPreset=null;return;}
   const html=views[page]();
   const cut=page==='home'?html.indexOf('</section>')+10:html.indexOf('</header>')+9;
@@ -847,6 +866,7 @@ function action(name){
     if(!f.campaign.value)f.campaign.value=(state.office.region+' 중개 상담').slice(0,80);
     if(!f.group.value)f.group.value=(region+' '+service).slice(0,80);
     if(f.type.value==='플레이스광고'&&!f.url.value)f.url.value=state.office.place;
+    const fold=$('form[data-form=plans] details[data-fold=plan]');if(fold){fold.open=true;folds.plan=true;}
     stashDraft(f.type.form);
   }
   if(name==='new-plan'){editPlan='';render();}
@@ -867,7 +887,13 @@ function action(name){
 }
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
+  const sheet=$('#more-sheet');
+  if(b?.dataset.more!==undefined){sheet.hidden=!sheet.hidden;$('[data-more-logout]').hidden=$('#logout').hidden;return;}
+  sheet.hidden=true;
   if(!b)return;
+  // 접힌 상자 안에 비어 있는 필수 칸이 있으면 펼쳐서 보여 줍니다.
+  if(b.type==='submit'&&b.form&&!b.form.checkValidity())b.form.querySelectorAll('details').forEach(d=>{if(d.querySelector(':invalid'))d.open=true;});
+  if(b.dataset.moreLogout!==undefined){$('#logout').click();return;}
   if(b.dataset.go){go(b.dataset.go);if(b.dataset.section)setTimeout(()=>scrollSection(b.dataset.section),50);}
   if(b.dataset.track)presetRank({keyword:b.dataset.track});
   if(b.dataset.repeat||b.dataset.rankEdit){
