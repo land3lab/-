@@ -283,7 +283,7 @@ function planChecks(p){
     if(!p.extensions.length)flags.push('실제로 사용할 수 있는 확장소재를 검토하세요.');
   }else{
     if(!p.url)flags.push('광고에 연결할 플레이스 URL을 입력하세요.');
-    if(!p.title1)flags.push('업체 특성이 드러나는 소개 문구를 준비하세요.');
+    if(!p.title1)flags.push('사무소 특성이 드러나는 소개 문구를 준비하세요.');
   }
   if(p.bid>p.budget&&p.budget)flags.push('기본 입찰가가 일예산보다 높습니다.');
   if(!p.budget||!p.bid)flags.push('일예산과 기본 입찰가를 입력하면 비용을 비교할 수 있습니다.');
@@ -299,7 +299,7 @@ function plans(){
   +field('광고 유형','type',p.type,{items:adTypes,wide:true})+field('캠페인명','campaign',p.campaign,{required:true,max:80,placeholder:'예: 관악구 중개 상담'})+field('광고그룹명','group',p.group,{required:true,max:80,placeholder:'예: 서울대입구 아파트 매매'})
   +field('주력 지역','region',p.region,{required:true,max:60})+field('주력 업무·매물 유형','service',p.service,{required:true,max:60})
   +'<div data-power class="wide">'+field('광고 키워드 · 줄바꿈 또는 쉼표로 구분','keyword',p.keyword,{textarea:true,max:1200,placeholder:'예: 서울대입구역 아파트 매매'})+'</div>'
-  +'<div data-place class="wide">'+field('제외 검토 검색어','excluded',p.excluded,{max:450,placeholder:'실적을 보고 제외 여부를 검토할 검색어'})+'<p class="hint">플레이스광고는 업체와 연관된 검색어에 자동 매칭됩니다. 입찰은 광고그룹 단위로 계획하세요.</p></div>'
+  +'<div data-place class="wide">'+field('제외 검토 검색어','excluded',p.excluded,{max:450,placeholder:'실적을 보고 제외 여부를 검토할 검색어'})+'<p class="hint">플레이스광고는 사무소와 연관된 검색어에 자동 매칭됩니다. 입찰은 광고그룹 단위로 계획하세요.</p></div>'
   +field('일예산 · 원','budget',p.budget,{type:'number',required:true})+field('기본 입찰가 · 원','bid',p.bid,{type:'number',required:true})+field('도착 페이지 URL','url',p.url,{type:'url',wide:true,placeholder:'https://…'})
   +'<div class="wide"><p class="hint">'+h(landingHint)+'</p><div class="actions">'+(state.office.place?button('내 플레이스 주소 넣기','data-action="fill-url-place"','mini'):'')+(state.office.blog?button('내 블로그 주소 넣기','data-action="fill-url-blog"','mini'):'')+'</div></div>'
   +'<div data-power class="wide">'+field('실제 도착 페이지의 주제','landingTopic',p.landingTopic,{max:130,placeholder:'예: 서울대입구역 아파트 매매 상담 및 거래 절차'})+'</div>'
@@ -763,20 +763,27 @@ const optimizer=(()=>{
   };
   const areas=[
     ['기본·사진',[['상호·주소·영업시간 최신화',6,1,'사업장 정보와 실제 영업시간을 맞춥니다.'],['대표 연락처 동작',6,1,'휴대폰에서 전화 버튼을 확인합니다.'],['대표 사진과 입구 사진',5,1,'외관·간판·출입구 중심으로 실제 사진을 확인합니다.'],['소개와 찾아오는 길',5,1,'상담 분야와 실제 출구·입구를 설명합니다.']]],
-    ['가격·연동',[['중개 분야·거래 형태',6,1,'실제 중개하는 매물 종류와 거래 형태(매매·전세·월세)를 표시합니다.'],['중개보수 안내',4,0,'상담에서 안내할 중개보수 기준과 부가 비용을 정리합니다.'],['블로그·홈페이지 연결',5,1,'검색어의 의도와 도착 페이지의 내용이 맞는지 확인합니다.'],['대표 키워드',5,1,'실제 업무를 나타내는 대표 키워드를 검토합니다.']]],
+    ['중개 업무·연동',[['중개 지역·매물 유형',6,1,'실제로 중개하는 생활권, 매물 유형, 거래 유형을 확인합니다.'],['중개대상물 광고 점검',4,0,'광고할 때 의뢰와 현재 거래 가능 여부, 적용되는 매물 표시사항을 확인합니다.'],['블로그·홈페이지 연결',5,1,'검색어의 의도와 도착 페이지의 내용이 맞는지 확인합니다.'],['대표 키워드',5,1,'실제 업무를 나타내는 대표 키워드를 검토합니다.']]],
     ['네이버 예약',[['예약 가능 여부',5,1,'예약을 제공하는 경우 사무소 정보와 연결 상태를 확인합니다.'],['상담 상품과 시간',5,1,'상담 유형, 소요 시간, 가능 시간을 확인합니다.'],['변경·취소 안내',4,0,'예약 방식과 일정 변경 절차를 명확히 표시합니다.'],['실제 방문 후기·답변',5,0,'실제 경험을 바탕으로 한 자발적 후기를 확인합니다.']]],
-    ['스마트콜·쿠폰',[['전화 연결 확인',6,1,'스마트콜 또는 대표 전화의 실제 연결을 확인합니다.'],['부재중 안내',4,0,'상담 가능 시간과 다시 연락할 방법을 안내합니다.'],['매물 접수 안내',4,0,'매물을 내놓을 때 알려줄 정보(주소·희망 가격·연락처)를 안내합니다.'],['문의 성과 기록',5,0,'개인정보를 제외하고 문의 경로와 상담 건수를 기록합니다.']]],
+    ['전화·상담 동선',[['전화 연결 확인',6,1,'스마트콜 또는 대표 전화의 실제 연결을 확인합니다.'],['부재중 안내',4,0,'상담 가능 시간과 다시 연락할 방법을 안내합니다.'],['소유자 의뢰·수요 문의 구분',4,0,'매도·임대 의뢰와 매수·임차 문의가 들어오는 경로를 구분합니다.'],['문의 성과 기록',5,0,'개인정보를 제외하고 문의 경로와 상담 건수를 기록합니다.']]],
     ['클립·톡톡·블로그',[['톡톡 응대 동선',5,1,'사용 중인 문의 버튼으로 실제 메시지를 확인합니다.'],['클립 또는 현장 영상',4,0,'사용하는 채널에 실제 사무소·현장 정보를 반영합니다.'],['블로그 도착 글',6,1,'대표 서비스별로 관련 있는 최신 글을 연결합니다.'],['최근 소식 검토',5,0,'변경된 영업·상담 정보를 소식에 반영합니다.']]]
   ];
-  const targeting=['지역·매물 종류·거래 형태별 광고그룹 분리','광고 매체와 PC·모바일 지면 확인','운영 요일·시간대 설정 확인','일예산과 기본 입찰가 확인','제외 검색어·확장 검색 유형 확인','키워드·소재·도착 페이지 일치 확인'];
-  const routines=['플레이스 영업시간·대표 사진 확인','신규 후기와 톡톡에 답변','실제 상담 주제로 소식·콘텐츠 정리','광고 검색어와 제외어 검토','주력 검색어 순위 재측정','광고비·상담 건수·CPA 검토'];
+  const targeting=['지역과 서비스별 광고그룹 분리','광고 매체와 PC·모바일 지면 확인','운영 요일·시간대 설정 확인','일예산과 기본 입찰가 확인','제외 검색어·확장 검색 유형 확인','키워드·소재·도착 페이지 일치 확인'];
+  const routines=['플레이스 영업시간·대표 사진 확인','거래가 끝났거나 조건이 바뀐 매물 광고 확인','유효 매수·임차 문의와 소유자 의뢰 구분','생활권·매물·거래 유형별 검색어 검토','주력 검색어 순위 재측정','현장 방문·중개의뢰 전환과 상담당 비용 확인'];
   const relate=['양호','보통','개선필요'];
-  const sample={
-    apt:['아파트 중개','관악구 아파트 중개 예시','관악구','아파트 매매, 아파트 전세, 아파트 월세'],
-    room:['원룸·오피스텔 중개','관악구 원룸 중개 예시','관악구','원룸 월세, 원룸 전세, 오피스텔 월세'],
-    shop:['상가·사무실 중개','관악구 상가 중개 예시','관악구','상가 임대, 사무실 임대, 상가 매매'],
-    building:['건물·토지 중개','관악구 건물 중개 예시','관악구','다가구 매매, 꼬마빌딩 매매, 토지 매매']
+  const brokerage={
+    apartmentBuy:{label:'아파트 매수 상담',service:'아파트 매매',role:'매수인',funnel:'통화 → 현장 방문 → 매수 검토',intent:['매수 상담','실거래가 비교','매물 문의'],ask:'희망 단지·면적, 예산, 자금 계획과 입주 시기',topics:['희망 단지와 면적','실거래가와 현재 호가의 차이','자금 계획과 입주 일정'],metric:'유효 매수 문의 수 · 현장 방문 예약률',cta:'희망 단지와 예산을 남겨 주세요.'},
+    apartmentSell:{label:'아파트 매도 의뢰',service:'아파트 매도',role:'소유자',funnel:'매도 상담 → 현장 확인 → 중개의뢰',intent:['매도 상담','집 내놓기','매도 의뢰'],ask:'단지명, 면적, 입주 가능 시점과 희망 매도 일정',topics:['최근 실거래와 경쟁 매물 확인','거주·임대차 상태와 인도 일정','희망가와 매도 일정 조율'],metric:'유효 소유자 문의 수 · 현장 확인 건수 · 중개의뢰 전환율',cta:'단지명과 희망 매도 시기를 남겨 주세요.'},
+    residentialTenant:{label:'주택 전세·월세 임차 상담',service:'주택 전월세',role:'임차인',funnel:'임차 문의 → 매물 확인 → 방문 예약',intent:['전세 구하기','월세 구하기','임차 상담'],ask:'보증금·월세·관리비 범위, 입주일, 통근 조건',topics:['보증금·월세·관리비 예산','입주 시기와 생활권','등기와 계약 전 확인자료'],metric:'유효 임차 문의 수 · 매물 방문 예약률',cta:'보증금과 월세 범위, 입주일을 알려 주세요.'},
+    residentialOwner:{label:'주택 전세·월세 임대 의뢰',service:'주택 임대 의뢰',role:'임대인',funnel:'소유자 문의 → 공실 확인 → 임대 중개의뢰',intent:['전세 내놓기','월세 내놓기','임대 의뢰'],ask:'건물 유형, 공실 예정일, 임대 조건과 방문 가능 시간',topics:['인근 전월세 조건 비교','공실과 입주 가능 시기','임대 조건과 현장 안내 준비'],metric:'유효 임대인 문의 수 · 공실 확인 건수 · 임대 중개의뢰 전환율',cta:'공실 일정과 희망 임대 조건을 알려 주세요.'},
+    shopTenant:{label:'상가 임차 상담',service:'상가 임차',role:'임차인·점포 운영자',funnel:'업종 상담 → 점포 현장 확인 → 임차 검토',intent:['점포 찾기','상가 임차 상담','상가 월세'],ask:'예정 업종, 전용면적, 보증금·임대료·관리비·권리금 예산',topics:['예정 업종과 사용 가능 여부','임대료·관리비·권리금 비교','유동인구, 동선과 점포 현장 확인'],metric:'업종·예산이 확인된 문의 수 · 점포 방문 예약률',cta:'예정 업종과 점포 예산을 남겨 주세요.'},
+    shopOwner:{label:'상가 임대 의뢰',service:'상가 임대',role:'임대인',funnel:'임대 상담 → 현장 확인 → 상가 중개의뢰',intent:['공실 상가 임대','상가 내놓기','상가 임대 의뢰'],ask:'상가 위치, 층, 전용면적, 공실 일정과 희망 업종',topics:['인근 임대 조건과 공실 현황','협의 가능한 업종과 설비','임대 조건과 현장 안내 방식'],metric:'유효 상가 소유자 문의 수 · 현장 확인 건수 · 임대 의뢰 전환율',cta:'층·면적과 희망 임대 조건을 남겨 주세요.'},
+    building:{label:'빌딩·수익형 매입 상담',service:'빌딩 매매',role:'매수인·투자자',funnel:'매입 조건 확인 → 현장 검토 → 자료 요청',intent:['빌딩 매입 상담','수익형 빌딩 검토','사옥 매입 상담'],ask:'매입 예산, 사옥·임대 목적, 면적과 자금 계획',topics:['사옥·임대 목적과 매입 예산','임대 현황과 공실·운영비 자료','권리관계, 건축물대장과 현장 상태'],metric:'매입 조건이 확인된 문의 수 · 자료 요청과 현장 방문 건수',cta:'매입 목적과 예산 범위를 알려 주세요.'},
+    land:{label:'토지 매입 상담',service:'토지 매매',role:'매수인',funnel:'사용 목적 확인 → 공적 자료 조회 → 현장 확인',intent:['토지 매입 상담','사업용 토지 문의','토지 이용 검토'],ask:'희망 용도, 필요 면적, 지역과 예산',topics:['토지이용계획과 사용 목적','도로 접면과 기반시설 확인','지적·등기 자료와 현장 확인'],metric:'용도와 면적이 확인된 문의 수 · 현장 확인 건수',cta:'필요 면적과 사용 목적을 알려 주세요.'},
+    renewal:{label:'재개발·재건축 상담',service:'재개발 재건축',role:'매수 검토 고객',funnel:'구역 확인 → 공식 자료 대조 → 투자 검토',intent:['정비구역 상담','재개발 매수 검토','재건축 사업 단계 확인'],ask:'관심 구역명, 보유 여부, 매수 예산과 확인할 사항',topics:['공식 구역 지정과 사업 단계','물건별 권리관계와 기준일 확인','예상 분담금의 근거와 일정 변동'],metric:'구역과 예산이 확인된 문의 수 · 자료 확인 상담 건수',cta:'관심 구역명과 확인하고 싶은 사항을 알려 주세요.'}
   };
+  const businessFlow=key=>brokerage[key]||brokerage.apartmentBuy;
+  const workflowOptions=key=>Object.entries(brokerage).map(([id,item])=>'<option value="'+id+'"'+(key===id?' selected':'')+'>'+h(item.label)+'</option>').join('');
   const extension=[
     ['booking','네이버 예약',[['bookingUrl','예약 주소','url']]],
     ['title','추가제목',[['extraTitle1','추가제목 1','text'],['extraTitle2','추가제목 2','text']]],
@@ -788,7 +795,7 @@ const optimizer=(()=>{
     ['place','플레이스 정보',[['placeUrl','스마트플레이스 주소','url'],['placePhoto','대표 사진 순번', 'select']]],
     ['phone','전화번호',[['phone','실제 전화번호','tel']]]
   ];
-  const rows=areas.flatMap(([name,list],a)=>list.map(([label,weight,required,tip],i)=>({area:name,id:'p'+(a*4+i+1),label,weight,required,tip})));
+  const rows=areas.flatMap(([name,list],a)=>list.map(([label,weight,required,tip],i)=>({area:name,id:({5:'brokerageScope',6:'listingDisclosure',15:'leadDirection'})[a*4+i+1]||'p'+(a*4+i+1),label,weight,required,tip})));
   const defaultData=()=>({clinicPreset:'',business:{},completed:{},groups:[],builder:{},simulation:{},targeting:{},weekly:{},logs:[]});
   const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
   const normalize=x=>({...defaultData(),...x});
@@ -799,7 +806,8 @@ const optimizer=(()=>{
   const formData=form=>Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,trim(value)]));
   const control=(label,action,style='mini',extra='')=>button(label,'data-opt="'+action+'" '+extra,style);
   function business(data){
-    return {name:state.office.name,region:state.office.region,specialty:state.office.service,phone:'',homepage:'',blog:state.office.blog,booking:'',youtube:'',...data.business};
+    const realEstateProfile=['restaurant','beauty','clinic'].includes(data.clinicPreset)?{}:data.business;
+    return {name:state.office.name,region:state.office.region,specialty:state.office.service,phone:'',homepage:'',blog:state.office.blog,booking:'',youtube:'',...realEstateProfile};
   }
   function valid(data){
     if(data===undefined)return true;
@@ -1057,28 +1065,34 @@ const optimizer=(()=>{
   };
   function guideValues(data){
     const p=business(data);
-    return {name:p.name,region:data.business.region||split(state.office.area)[0]||p.region,
-      service:split(p.specialty)[0]||'',benefit:'',destination:p.homepage||p.blog,
+    const saved=p.brokerageKey;
+    const brokerageKey=Object.hasOwn(brokerage,saved)?saved:'apartmentBuy';
+    return {name:p.name,region:(p.region!==state.office.region?p.region:split(state.office.area)[0])||p.region,
+      brokerageKey,service:businessFlow(brokerageKey).service,benefit:'',destination:p.homepage||p.blog,
       daily:data.simulation.daily||'',meanCpc:data.simulation.meanCpc||'',conversion:data.simulation.conversion||'',...guidedInput};
   }
   function guideTerms(v){
-    return [v.region+' '+v.service,v.region+' '+v.service+' 부동산',v.region+' 부동산',v.region+' 공인중개사'].filter((x,i,a)=>a.indexOf(x)===i);
+    const flow=businessFlow(v.brokerageKey);
+    return [...new Set([v.region+' '+v.service,...flow.intent.map(word=>v.region+' '+word)])];
   }
   function guideIntro(v){
     const detail=v.benefit?' '+v.benefit.replace(/[.!?。]+$/,'')+'.':'';
-    return v.name+'입니다. '+v.region+'에서 '+v.service+' 중개를 합니다.'+detail+' 매물을 찾으시는 분은 희망 지역과 거래 형태(매매·전세·월세), 예산, 입주 시기를, 매물을 내놓으시는 분은 주소와 희망 가격을 알려주시면 확인할 사항과 다음 절차를 안내합니다.';
+    const flow=businessFlow(v.brokerageKey);
+    return v.name+'입니다. '+v.region+'에서 '+v.service+' 상담을 진행합니다.'+detail+' 상담 전 확인할 항목은 '+flow.ask+'입니다. 문의 시 함께 알려주시면 자료와 일정을 안내합니다.';
   }
   function guideMaterials(v){
     const subject=v.region+' '+v.service;
+    const flow=businessFlow(v.brokerageKey);
     return {
       test:subject,fallback:[...v.service].length<=11?v.service:'부동산',landing:v.destination,
       titleA:'{키워드} 상담',textA:[...subject].length<=15?subject+' 상담 절차와 확인 항목을 안내합니다.':'희망 지역과 조건을 알려주시면 상담 절차를 안내합니다.',
-      titleB:'{키워드} 안내',textB:'문의 전에 확인할 항목과 진행 순서를 상담에서 안내합니다.',
-      titleC:'{키워드} 문의',textC:'희망 지역과 예산, 가능한 일정을 알려주시면 상담을 도와드립니다.'
+      titleB:'{키워드} 안내',textB:'상담 전 확인할 조건과 필요한 자료를 함께 안내합니다.',
+      titleC:'{키워드} 문의',textC:([...(flow.cta+' 상담 일정을 안내합니다.')].length<=45?flow.cta+' 상담 일정을 안내합니다.':flow.cta)
     };
   }
   function recommendation(data,v){
     const subject=v.region+' '+v.service;
+    const flow=businessFlow(v.brokerageKey);
     if(selectedGoal==='profile')return [
       '추천 대표 키워드\n'+guideTerms(v).join('\n'),
       '플레이스 소개글\n'+guideIntro(v),
@@ -1092,8 +1106,8 @@ const optimizer=(()=>{
     }
     if(selectedGoal==='conversion')return [
       '업체 소개와 상담 안내\n'+guideIntro(v),
-      '예약 확인 안내\n'+v.name+'입니다. '+subject+' 상담 요청을 확인했습니다. 관심 조건과 상담 가능한 시간을 남겨주시면 일정과 준비 사항을 안내하겠습니다.',
-      '연락 동선 점검\n실제 영업시간과 전화·톡톡·예약 링크를 확인하고 휴대폰에서 직접 눌러 보세요.'
+      '예약 확인 안내\n'+v.name+'입니다. '+subject+' 상담 요청을 확인했습니다. 다음 항목을 알려 주세요. '+flow.ask+'입니다. 확인 후 상담 일정과 필요한 자료를 안내하겠습니다.',
+      '문의 흐름\n'+flow.funnel+'\n기록할 지표 · '+flow.metric
     ];
     if(selectedGoal==='listing')return [
       '매물 접수 안내 (소개·소식용)\n'+v.name+'입니다. '+v.region+'에서 '+v.service+' 매물을 내놓으실 분은 전화나 톡톡으로 알려 주세요. 주소, 면적, 희망 가격, 입주(명도) 가능 시기를 알려주시면 현장을 확인한 뒤 광고 범위와 진행 순서를 안내합니다.',
@@ -1101,9 +1115,9 @@ const optimizer=(()=>{
       '주의\n의뢰받지 않은 매물과 거래가 끝난 매물은 광고하지 않습니다. 매물 광고에는 사무소 표시사항('+brokerLine()+')과 매물 명시사항을 함께 적습니다.'
     ];
     if(selectedGoal==='article')return [
-      '제목\n'+subject+' 상담 전에 확인할 세 가지',
-      '본문 초안\n'+subject+'를 알아보고 계신다면, 먼저 희망 범위와 꼭 필요한 조건, 가능한 일정을 정리해 보세요. 이 세 가지 기준을 잡으면 상담할 때 필요한 정보를 빠르게 좁힐 수 있습니다.\n\n① 지역과 이동 범위\n실제로 자주 오가는 곳을 기준으로 확인하고, 허용할 수 있는 이동 시간을 정해 보세요.\n\n② 조건과 예산\n반드시 필요한 조건과 조정 가능한 조건을 구분하고, 보증금·월세·관리비·중개보수처럼 드는 비용을 항목별로 확인하세요.\n\n③ 일정과 서류\n입주 희망일을 정하고, 계약 전에 확인할 서류는 상담에서 안내받으세요. '+v.name+'에서 '+v.service+' 상담을 진행합니다. 문의 시 희망 조건을 함께 알려주세요.',
-      '게시 전 확인\n실제 업무 내용과 문구가 맞는지 확인하고, 운영 중인 플레이스와 문의 링크를 연결하세요.'
+      '제목\n'+subject+' 상담 전 확인할 세 가지',
+      '본문 초안\n'+subject+' 상담을 준비하신다면 아래 내용을 먼저 정리해 보세요. '+flow.topics.map((topic,i)=>'\n'+(i+1)+'. '+topic).join('')+'\n\n'+v.name+'는 상담 전에 필요한 자료와 실제 방문 일정을 안내합니다. '+flow.cta,
+      '게시 전 확인\n실거래가나 사업 일정은 공식 자료의 기준일을 적고, 개별 매물 광고라면 현재 거래 가능 여부와 매물별 표시사항을 확인하세요.'
     ];
     const f=forecast(v);
     return f?[
@@ -1112,6 +1126,9 @@ const optimizer=(()=>{
       '30일 동안 일예산을 모두 사용하는 가정이며 부가세는 제외합니다.'
     ]:['일예산, 예상 클릭당 비용, 예상 상담 전환율을 입력하면 계산합니다.'];
   }
+  function listingChecks(){
+    return '<details><summary>개별 매물 광고 전 확인</summary><ul class="guidance"><li>중개의뢰 사실과 거래 가능 여부, 최근 변경된 가격·조건을 확인합니다.</li><li>온라인 중개대상물 광고는 중개사무소·개업공인중개사 정보와 물건 유형별 표시사항을 확인합니다.</li><li>실거래가·예정 사업·입주권 등은 근거와 기준일을 확인하고, 확정 상태를 구분합니다.</li></ul><div class="opt-actions">'+link('https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1034410893','공인중개사법 제18조의2')+'</div></details>';
+  }
   function guided(data){
     const v=guideValues(data),g=goals[selectedGoal];
     return card('무엇을 하고 싶으세요?','<div class="guide-goals">'+Object.entries(goals).map(([id,[label]])=>
@@ -1119,49 +1136,56 @@ const optimizer=(()=>{
       +'<div class="opt-grid">'+card('사무소 정보와 목표 확인','<form id="guide-form" data-opt-form="guided"><div class="formgrid">'
         +field('사무소명','name',v.name,{required:true,max:100,wide:true})
         +field('주력 지역','region',v.region,{required:true,max:35})
-        +field('주력 업무','service',v.service,{required:true,max:50})
-        +field('고객에게 알릴 사실 · 선택','benefit',v.benefit,{max:250,wide:true,placeholder:'예: 방문 상담은 사전 예약으로 진행합니다'})
+        +'<label class="field wide">중개 의뢰 유형<select name="brokerageKey" required>'+workflowOptions(v.brokerageKey)+'</select></label>'
+        +field('광고에 사용할 업무명','service',v.service,{required:true,max:50,wide:true})
+        +field('고객에게 알릴 사실 · 선택','benefit',v.benefit,{max:250,wide:true,placeholder:'예: 봉천동 아파트 매도 상담은 방문 예약제로 진행합니다'})
         +field('도착 페이지 URL · 선택','destination',v.destination,{type:'url',max:1500,wide:true})+'<p class="hint wide">'+h(landingHint)+'</p>'
         +(selectedGoal==='budget'?field('일예산 · 원','daily',v.daily,{type:'number',min:1,required:true})+field('예상 클릭당 비용 · 원','meanCpc',v.meanCpc,{type:'number',min:1,required:true})+field('예상 상담 전환율 · %','conversion',v.conversion,{type:'number',limit:100,required:true}):'')
         +'</div><div class="formmsg" role="alert"></div><p class="hint">입력한 내용을 바꾸면 추천 결과도 바로 바뀝니다.</p>'
         +'<div class="opt-actions">'+submit('추천 완성본을 운영실에 저장')+control('전체 복사','guided-copy')+'</div></form>')
-      +card(g[1],'<p class="note">'+h(g[2])+'</p><div id="guide-result"></div>')+'</div>';
+      +card(g[1],'<p class="note">'+h(g[2])+'</p><div id="guide-context"></div><div id="guide-result"></div>'+(selectedGoal==='power'||selectedGoal==='article'?listingChecks():'') )+'</div>';
   }
   function updateGuide(){
     const target=$('#guide-result'),form=$('#guide-form');
-    if(target&&form)target.innerHTML=recommendation(dto(),formData(form)).map(section=>'<div class="opt-prompt">'+h(section)+'</div>').join('');
+    if(!target||!form)return;
+    const values=formData(form),flow=businessFlow(values.brokerageKey);
+    $('#guide-context').innerHTML='<dl class="fieldguide"><dt>대상 고객</dt><dd>'+h(flow.role)+'</dd><dt>문의 흐름</dt><dd>'+h(flow.funnel)+'</dd><dt>성과를 보는 숫자</dt><dd>'+h(flow.metric)+'</dd></dl>';
+    target.innerHTML=recommendation(dto(),values).map(section=>'<div class="opt-prompt">'+h(section)+'</div>').join('');
   }
   function applyRecommendation(data,v){
     const form=$('#guide-form');
-    if(!v.name||!v.region||!v.service)return msg(form,'사무소명, 지역과 주력 업무를 입력하세요.');
+    if(!v.name||!v.region||!v.service||!Object.hasOwn(brokerage,v.brokerageKey))return msg(form,'사무소명, 지역, 중개 의뢰 유형과 업무명을 입력하세요.');
     if(v.destination&&!verifyUrl(v.destination))return msg(form,'도착 페이지의 웹 주소를 확인해 주세요.');
     guidedInput=v;
+    const businessDetails={...business(data),name:v.name,region:v.region,specialty:v.service,brokerageKey:v.brokerageKey};
+    const flow=businessFlow(v.brokerageKey);
     if(selectedGoal==='budget'){
       if(!forecast(v))return msg(form,'일예산, 클릭당 비용과 0~100% 사이의 상담 전환율을 입력하세요.');
       change({simulation:{...data.simulation,daily:v.daily,meanCpc:v.meanCpc,conversion:v.conversion}});tab='simulator';
     }else if(selectedGoal==='power'){
       const draft=guideMaterials(v);
-      const groupName=v.region+' '+v.service;
+      const qualifier=flow.label.includes(v.service)?'':' · '+flow.role;
+      const groupName=v.region+' '+v.service+qualifier;
       const existing=data.groups.find(g=>g.name===groupName);
       if(!existing&&data.groups.length>=30)return msg(form,'광고그룹을 최대 30개까지 저장할 수 있습니다.');
-      const group={...groupSeed(),...existing,id:existing?.id||newId(),name:groupName,colA:v.region,colB:v.service,colC:'상담, 문의',keywords:[...new Set([...(existing?.keywords||[]),...guideTerms(v)])].slice(0,1500)};
+      const group={...groupSeed(),...existing,id:existing?.id||newId(),name:groupName,colA:v.region,colB:v.service,colC:flow.intent.join(', '),keywords:[...new Set([...(existing?.keywords||[]),...guideTerms(v)])].slice(0,1500)};
       const groups=existing?data.groups.map(g=>g.id===group.id?group:g):[...data.groups,group];
       if(groups.reduce((sum,g)=>sum+g.keywords.length,0)>4500)return msg(form,'전체 그룹의 키워드 저장 한도를 확인해 주세요.');
       activeGroup=group.id;
-      change({groups,builder:{...data.builder,...draft}});tab='builder';
+      change({clinicPreset:'',business:businessDetails,groups,builder:{...data.builder,...draft}});tab='builder';
     }else if(selectedGoal==='profile'){
       state.profile={...state.profile,keywords:guideTerms(v).join('\n'),intro:guideIntro(v)};
-      change({business:{...data.business,name:v.name,region:v.region,specialty:v.service}});tab='diagnosis';
+      change({clinicPreset:'',business:businessDetails});tab='diagnosis';
     }else{
       const document=recommendation(data,v).join('\n\n');
-      change({business:{...data.business,name:v.name,region:v.region,specialty:v.service},builder:{...data.builder,[selectedGoal+'Draft']:document}});tab='content';
+      change({clinicPreset:'',business:businessDetails,builder:{...data.builder,[selectedGoal+'Draft']:document}});tab='content';
     }
     updatedMessage('추천 완성본을 저장했습니다.');
   }
   function profilePanel(data){
     const p=business(data);
     return '<details id="opt-profile"><summary>'+h(p.name)+' · 사무소 정보</summary><form data-opt-form="business"><div class="formgrid">'
-      +[['name','사무소명','text'],['region','지역','text'],['specialty','주력 업무','text'],['phone','전화','tel'],['homepage','홈페이지','url'],['blog','블로그','url'],['booking','예약','url'],['youtube','유튜브','url']].map(([key,label,type])=>field(label,key,p[key],{type,max:type==='url'?1500:250,required:key==='name'||key==='region'})).join('')
+      +[['name','중개사무소명','text'],['region','지역','text'],['specialty','주력 업무','text'],['phone','전화','tel'],['homepage','홈페이지','url'],['blog','블로그','url'],['booking','예약','url'],['youtube','유튜브','url']].map(([key,label,type])=>field(label,key,p[key],{type,max:type==='url'?1500:250,required:key==='name'||key==='region'})).join('')
       +'</div><div class="formmsg" role="alert"></div><div class="opt-actions">'+submit('사무소 정보 저장')+control('기존 값 사용','reset-business')+'</div></form></details>';
   }
   function printSheet(data){
@@ -1178,13 +1202,12 @@ const optimizer=(()=>{
   const screens={guided,diagnosis,keywords,builder,simulator,content,weekly};
   function view(){
     const data=dto();
-    return '<div class="opt-title"><div><h1>최적화 도구</h1><p class="muted">플레이스 진단부터 광고 소재와 주간 점검까지 준비합니다.</p></div>'+pill('준비도 '+score(data)+' / 100','good')+'</div>'
+    return '<div class="opt-title"><div><h1>공인중개사 플레이스 운영실</h1><p class="muted">매수·임차 고객과 매도·임대 의뢰인의 검색 의도에 맞춰 중개 콘텐츠를 준비합니다.</p></div>'+pill('준비도 '+score(data)+' / 100','good')+'</div>'
       +'<details class="panel opt-business-panel"><summary>'+h(business(data).name)+' · 사무소 설정·백업</summary><div class="opt-actions">'+button('JSON 백업','data-action="backup"','mini')+control('JSON 복원','restore')+control('세팅 요약서 인쇄','print')+'</div><input hidden id="opt-restore" type="file" accept=".json,application/json">'
-        +'<div class="opt-actions">'+Object.entries(sample).map(([id,[name]])=>control(name+' 예시','sample','mini','data-id="'+id+'"')).join('')+'</div>'
         +profilePanel(data)+'</details>'
       +'<nav class="opt-menu" aria-label="최적화 기능">'+Object.entries(tabs).map(([id,label])=>control(label,'tab','', 'data-id="'+id+'"'+(id===tab?' aria-current="page"':'') )).join('')+'</nav>'
       + (tab==='guided'?'':featureGuide(tab)) +screens[tab](data)+printSheet(data)
-      +'<dialog class="opt-dialog" id="opt-sample"><form method="dialog"><h2>예시 업체로 전환</h2><p>최적화 도구의 사무소 정보에 예시 상호·지역·업무를 채웁니다. 실제 사무소 정보로 돌아가려면 사무소 정보에서 기존 값 사용을 선택하세요.</p><div class="opt-actions"><button class="btn" value="cancel">취소</button>'+control('예시 적용','apply-sample','primary')+'</div></form></dialog>';
+      ;
   }
   function afterRender(){preview();showSimulation();updateGuide();}
   function refresh(){render();}
@@ -1197,7 +1220,6 @@ const optimizer=(()=>{
     csv('land3-powerlink-keywords.csv',['광고그룹 ID','광고그룹명','검색어'],groups.flatMap(g=>g.keywords.map(word=>[g.adId,g.name,word])));
   }
   const updatedMessage=text=>{notice(text);refresh();};
-  let chosenSample='';
   document.addEventListener('click',event=>{
     const b=event.target.closest('button[data-opt]');
     if(!b)return;
@@ -1246,16 +1268,6 @@ const optimizer=(()=>{
         document.body.classList.add('opt-printing');
         window.addEventListener('afterprint',()=>document.body.classList.remove('opt-printing'),{once:true});
         window.print();break;
-      case 'sample':
-        chosenSample=id;
-        $('#opt-sample')?.showModal();break;
-      case 'apply-sample': {
-        const entry=sample[chosenSample];
-        if(!entry)return;
-        const [,name,region,specialty]=entry;
-        change({clinicPreset:chosenSample,business:{name,region,specialty,phone:'',homepage:'',blog:'',booking:'',youtube:''}});
-        $('#opt-sample')?.close();updatedMessage('예시 업체로 전환했습니다.');break;
-      }
       case 'reset-business': change({clinicPreset:'',business:{}});updatedMessage('기존 사무소 정보를 사용합니다.');break;
       case 'delete-log':
         if(window.confirm('이 키워드 점검 기록을 삭제할까요?')){
@@ -1272,7 +1284,7 @@ const optimizer=(()=>{
     if(kind==='business'){
       if(!payload.name||!payload.region)return msg(form,'사무소명과 지역을 입력하세요.');
       if(['homepage','blog','booking','youtube'].some(k=>payload[k]&&!verifyUrl(payload[k])))return msg(form,'웹 주소는 http 또는 https로 입력하세요.');
-      change({business:payload});
+      change({clinicPreset:'',business:{...business(data),...payload}});
     }else if(kind==='representative'){
       state.profile={...state.profile,keywords:[...new Set(Object.values(payload).filter(Boolean))].join('\n')};
       save();
@@ -1300,7 +1312,12 @@ const optimizer=(()=>{
     updatedMessage('저장했습니다.');
   });
   document.addEventListener('input',event=>{
-    if(event.target.form?.id==='guide-form'){guidedInput=formData(event.target.form);updateGuide();}
+    if(event.target.form?.id==='guide-form'){
+      const form=event.target.form;
+      if(event.target.name==='brokerageKey')form.elements.service.value=businessFlow(event.target.value).service;
+      guidedInput=formData(form);
+      updateGuide();
+    }
     if(event.target.form?.id==='opt-builder')preview();
     if(event.target.form?.id==='opt-sim')showSimulation();
   });
