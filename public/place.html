@@ -32,6 +32,21 @@
 .explain{background:#fff8f1;border:1px solid #f6d9bd;border-radius:13px;padding:13px 16px;margin-bottom:14px;font-size:14.5px}.explain dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}.explain dt{font-weight:750;color:#854217;white-space:nowrap}.explain dd{margin:0}
 .effect{font-size:14px;margin:0 0 10px;color:#253a94}.effect strong{background:#ecf0ff;border-radius:5px;padding:1px 7px;margin-right:6px;font-size:13px}
 .fieldguide{margin:0}.fieldguide dt{font-weight:750;margin-top:9px}.fieldguide dt:first-child{margin-top:0}.fieldguide dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+/* 새 디자인: 진한 남색 사이드바 + 초록 강조 */
+:root{--blue:#0a9d4d;--navy:#0f1a2e;--bg:#f3f6f9;--green:#0a7d3f}
+a{color:#0a7d3f}.sidebar{background:#0f1a2e}.tab{border-radius:12px;padding:12px 14px}.tab:hover{background:#1c2a44}.tab[aria-current=page]{background:#0ab557;color:#fff;box-shadow:0 6px 16px #0ab55740}.tab span{color:#8fe3b4}.tab[aria-current=page] span{color:#fff}
+.panel,.hero{border-radius:18px}.btn{border-radius:10px}.btn.primary{background:#0ab557;border-color:#0ab557;color:#fff;font-weight:800}.progress span{background:#0ab557}
+.icb{background:#e4f8ec;color:#0a7d3f}.guide-goals .btn .icb{background:#e4f8ec}
+.explain{background:linear-gradient(120deg,#effbf3,#f4faff);border:1px solid #bfe9cf;border-radius:18px}.explain dt{color:#0a7d3f}
+.note{border-left-color:#0ab557;background:#effbf3}.effect{color:#0a6b37}.effect strong{background:#e4f8ec}
+.opt-menu .btn[aria-current]{background:#0ab557;border-color:#0ab557}.opt-bar i{background:#0ab557}
+.top-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:750;background:#eef2f7;color:var(--ink)}.top-pill.brandpill{background:#e4f8ec;color:#0a7d3f;border:1px solid #bfe9cf}.top-pill b{color:#0a9d4d}
+.ai-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 14px}.ai-tabs .btn[aria-current]{background:#0ab557;border-color:#0ab557;color:#fff}
+.ai-out{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1a2e;color:#e6edf7;border-radius:14px;padding:16px;font-size:14px;line-height:1.7;margin-top:12px;max-height:60vh;overflow:auto}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ai-head h2{margin:0}
+.tab b{font-weight:inherit}.t-short{display:none}.top-pill{white-space:nowrap}
+@media(max-width:700px){.t-full{display:none}.t-short{display:block}.top{flex-wrap:wrap}.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr));background:#0f1a2e}.tab{border-radius:10px;font-size:12.5px}.tab[aria-current=page]{box-shadow:none}.top-pill{font-size:13px;padding:4px 10px}}
 </style>
 <link rel="icon" href="/land3-mark.png">
 <link rel="apple-touch-icon" href="/land3-mark.png">
@@ -98,7 +113,7 @@ const smartLink='https://new.smartplace.naver.com/';
 const adsLink='https://ads.naver.com/';
 const searchLink=word=>'https://search.naver.com/search.naver?query='+encodeURIComponent(word);
 const sources={first:'https://www.youtube.com/watch?v=DYfm6Zx2SJ0',second:'https://www.youtube.com/watch?v=zG329PpkDwE',place:'https://ads.naver.com/help/faq/1353',slots:'https://ads.naver.com/help/faq/394',extensions:'https://ads.naver.com/help/faq/1015'};
-const pages={home:['▦','운영 현황'],profile:['✓','플레이스 진단'],ranks:['≋','검색 순위'],plans:['◈','광고 설계'],optimizer:['◎','최적화 도구'],reports:['▤','광고 성과'],settings:['⚙','설정']};
+const pages={home:['▦','운영 현황'],profile:['✓','플레이스 진단'],ranks:['≋','검색 순위'],plans:['◈','광고 설계'],ai:['✦','AI 문구'],optimizer:['◎','최적화 도구'],reports:['▤','광고 성과'],settings:['⚙','설정']};
 const lanes=['자연 노출','플레이스광고','파워링크'];
 const adTypes=['파워링크','플레이스광고'];
 const devices=['모바일','PC'];
@@ -129,6 +144,7 @@ function field(label,name,value='',config={}){
   return '<label class="field'+(config.wide?' wide':'')+'">'+h(label)+input+'</label>';
 }
 const iconPaths={
+  ai:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z',
   home:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
   profile:'M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 13.5l2.5 2.5 4.5-5',
   ranks:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
@@ -155,7 +171,7 @@ const iconPaths={
 };
 function icon(name){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(iconPaths[name]||iconPaths.box)+'"/></svg>';}
 function badge(name){return '<span class="icb">'+icon(name)+'</span>';}
-const headIcons={'플레이스 진단':'profile','검색 순위':'ranks','광고 설계':'plans','광고 성과':'reports','설정':'settings'};
+const headIcons={'AI 문구':'intro','플레이스 진단':'profile','검색 순위':'ranks','광고 설계':'plans','광고 성과':'reports','설정':'settings'};
 const heroArt='<svg class="hero-art" viewBox="0 0 220 150" aria-hidden="true"><rect x="18" y="62" width="34" height="70" rx="4" fill="#ffffff22"/><rect x="26" y="72" width="7" height="7" fill="#ffffff55"/><rect x="38" y="72" width="7" height="7" fill="#ffffff55"/><rect x="26" y="86" width="7" height="7" fill="#ffffff55"/><rect x="38" y="86" width="7" height="7" fill="#ffffff55"/><rect x="168" y="48" width="36" height="84" rx="4" fill="#ffffff22"/><rect x="176" y="58" width="7" height="7" fill="#ffffff55"/><rect x="189" y="58" width="7" height="7" fill="#ffffff55"/><rect x="176" y="72" width="7" height="7" fill="#ffffff55"/><rect x="189" y="72" width="7" height="7" fill="#ffffff55"/><path d="M60 132V78l42-34 42 34v54z" fill="#fff"/><path d="M52 82l50-41 50 41" fill="none" stroke="#ffab6e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="74" y="108" width="12" height="16" fill="#ffab6e"/><rect x="92" y="96" width="12" height="28" fill="#ffab6e"/><rect x="110" y="84" width="12" height="40" fill="#ffab6e"/><circle cx="150" cy="40" r="20" fill="#ffffff18" stroke="#ffab6e" stroke-width="7"/><path d="M164 55l18 19" stroke="#ffab6e" stroke-width="9" stroke-linecap="round"/><path d="M150 31c-5 0-8 4-8 8 0 6 8 12 8 12s8-6 8-12c0-4-3-8-8-8z" fill="#ffab6e"/><circle cx="150" cy="39" r="3" fill="#fff"/><path d="M10 134h200" stroke="#ffffff44" stroke-width="3" stroke-linecap="round"/></svg>';
 function head(title,desc){return '<header class="sectionhead"><h1>'+(headIcons[title]?badge(headIcons[title]):'')+h(title)+'</h1><p>'+h(desc)+'</p></header>';}
 function button(label,attributes='',kind=''){return '<button type="button" class="btn '+kind+'" '+attributes+'>'+h(label)+'</button>';}
@@ -340,6 +356,31 @@ function naverPanel(){
       +'<p class="hint">평균 입찰가가 상한보다 높은 키워드는 상한까지만 올립니다. 그 키워드는 목표 순위에 못 미칠 수 있습니다.</p><div class="actions">'+(todo.length?button('입찰가 '+todo.length+'개 적용','data-nv="apply"','primary'):pill('바꿀 키워드가 없습니다','good'))+'</div>':empty('이 광고그룹에는 키워드가 없습니다.'));
   }
   return '<section class="panel" id="naver-panel" tabindex="-1"><h2>'+badge('calc')+'입찰 자동 설정</h2><p class="hint">목표 순위와 상한은 위 자동 세팅에서 바꿉니다. 지금: '+c.rank+'위 · 클릭당 '+won(c.cap)+'</p>'+status+body+'<div class="actions">'+button('연결 해제','data-nv="disconnect"','mini')+'</div></section>';
+}
+let aiState={tab:'intro',topic:'',person:'',benefit:''};
+const aiTabs={intro:'① 소개글 2,000자 프롬프트',blog:'② 블로그 랜딩 글 4종',call:'③ 스마트콜·쿠폰 문구',review:'④ 후기 요청·답글'};
+function aiText(){
+  const o=state.office, c=autoCfg();
+  const area=c.regions.join(', ')||o.region, fields=c.types.join(' · ')||o.service;
+  const top=(split(state.profile.keywords).length?split(state.profile.keywords):c.types.length?autoTop5(c):keywordSeeds()).slice(0,5).join(', ');
+  const person=aiState.person||o.agent||'대표 공인중개사', topic=aiState.topic||(c.regions[0]||o.region)+' '+(c.types[0]||'부동산')+' 상담', benefit=aiState.benefit||'커피 쿠폰';
+  const facts='- 상호: '+o.name+' ('+area+')\n- 주력 분야: '+fields+'\n- 대표 키워드 5개: '+top+'\n- 담당자: '+person;
+  const rules='\n\n[지킬 것]\n- 확인된 사실만 씁니다. 수익·실적 보장, "최고", "유일" 같은 표현은 쓰지 않습니다.\n- 별표(**), 샵(#) 같은 기호 없이 일반 문장으로 씁니다.\n- 마지막에 다음 표시사항을 그대로 넣습니다: '+brokerLine();
+  if(aiState.tab==='intro')return '당신은 네이버 스마트플레이스 소개글을 쓰는 전문 작가입니다.\n아래 정보로 공백 포함 1,800~2,000자 상세 설명을 써 주세요.\n'+facts+'\n- 특히 강조할 내용: '+topic+'\n\n[구성]\n1. 첫 두 문장에 지역과 주력 분야를 분명히 씁니다.\n2. 어떤 손님에게 무엇을 어떻게 도와주는지 문단을 나눠 설명합니다.\n3. 상담 방법(전화, 톡톡, 네이버 예약)과 오시는 길을 안내합니다.'+rules;
+  if(aiState.tab==='blog')return ['사무소 소개 글','오시는 길 글','매물 유형 안내 글: '+topic,'지역 정보 글: '+(c.regions[0]||o.region)+' 생활권'].map((title,i)=>'■ 프롬프트 '+(i+1)+' · '+title+'\n당신은 부동산 블로그 전문 작가입니다. 아래 정보로 "'+title+'"을 1,500자 안팎으로 써 주세요.\n'+facts+'\n- 이 글은 검색광고를 누른 손님이 처음 보는 화면입니다. 제목과 첫 문단에 광고 키워드('+topic+')와 같은 내용을 넣어 주세요.\n- 소제목 3~4개, 사진이 들어갈 자리와 사진 설명 문구도 표시해 주세요.'+rules).join('\n\n')+'\n\n※ AI 초안은 70%입니다. 직접 찍은 사진과 현장 경험 30%를 더해 올리세요.';
+  if(aiState.tab==='call')return '■ 스마트콜 통화 연결 문구\n안녕하세요. '+o.name+'입니다. 전화해 주셔서 감사합니다. 곧 전화를 받을 예정이니 잠시만 기다려 주세요.\n\n■ N예약 혜택 문구\n네이버 예약으로 상담을 진행하신 뒤 예약 후기를 남겨 주시는 고객님께 '+benefit+'을 드립니다.\n\n■ 쿠폰 이름 (뒤에 "쿠폰"이 자동으로 붙습니다)\n상담 예약 리뷰 감사\n\n■ 쿠폰 사용 조건 (20자 이내)\nN예약 후 리뷰 작성 시 발송\n\n※ 혜택을 받고 쓴 후기는 대가를 받았다는 사실이 드러나야 합니다. 후기 내용은 손님이 직접 쓰게 하세요.';
+  return '■ 후기 요청 안내 (상담이 끝난 손님에게 보내는 메시지)\n안녕하세요, '+o.name+' '+person+'입니다. 오늘 상담은 도움이 되셨나요? 네이버 예약 내역에서 솔직한 후기를 남겨 주시면 다음 손님께 큰 도움이 됩니다. 감사의 뜻으로 '+benefit+'을 보내 드립니다. 좋았던 점도, 아쉬웠던 점도 편하게 적어 주세요.\n\n■ 후기 답글 프롬프트 (AI에 붙여 넣기)\n당신은 '+o.name+'의 '+person+'입니다. 아래 손님 후기에 150자 안팎의 답글을 써 주세요.\n- 감사 인사로 시작하고, 후기에 나온 내용을 한 가지 짚어 답합니다.\n- 주소, 거래 금액, 이름 같은 개인정보는 쓰지 않습니다.\n- 아쉬운 점이 있으면 변명 없이 개선하겠다고 답합니다.\n[후기 붙여넣기]\n\n※ 후기를 대신 써 주거나 문구를 정해 주는 것은 허위 후기가 될 수 있어 넣지 않았습니다.';
+}
+function ai(){
+  return head('AI 문구','버튼 하나로 소개글·블로그·안내 문구의 초안과 AI에 넣을 프롬프트를 만듭니다.')
+    +'<section class="panel"><div class="ai-head"><h2>원클릭 완성본 · 프롬프트 생성기</h2>'+button('전체 복사','data-action="ai-copy"','primary')+'</div>'
+    +'<div class="ai-tabs">'+Object.entries(aiTabs).map(([id,label])=>'<button type="button" class="btn mini" data-ai-tab="'+id+'"'+(aiState.tab===id?' aria-current="true"':'')+'>'+h(label)+'</button>').join('')+'</div>'
+    +'<div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'
+    +'<label class="field">세부 주제<input data-ai="topic" maxlength="80" value="'+h(aiState.topic)+'" placeholder="예: 서울대입구역 도보 5분 신축 원룸"></label>'
+    +'<label class="field">담당자명<input data-ai="person" maxlength="40" value="'+h(aiState.person)+'" placeholder="'+h(state.office.agent||'대표 공인중개사')+'"></label>'
+    +'<label class="field">후기 혜택<input data-ai="benefit" maxlength="40" value="'+h(aiState.benefit)+'" placeholder="커피 쿠폰"></label></div>'
+    +'<div class="ai-out" id="ai-out" tabindex="0">'+h(aiText())+'</div>'
+    +'<p class="hint">①②④의 프롬프트는 ChatGPT·제미나이 같은 AI에 붙여 넣어 쓰고, ③은 스마트플레이스에 그대로 붙여 넣습니다. 지역·주력 분야는 [운영 현황]의 자동 세팅 값을 씁니다.</p></section>';
 }
 function home(){
   const done=checks.filter(([id])=>state.check[id]).length;
@@ -553,11 +594,11 @@ const metricFields=[
 ];
 function fieldGuide(rows){return '<dl class="fieldguide">'+rows.map(([t,d])=>'<dt>'+h(t)+'</dt><dd>'+h(d)+'</dd>').join('')+'</dl>';}
 
-const views={home,profile,ranks,plans,reports,settings,optimizer:()=>optimizer.view()};
+const views={ai,home,profile,ranks,plans,reports,settings,optimizer:()=>optimizer.view()};
 function render(){
   const page=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'home';
-  $('#office-name').textContent=state.office.name;
-  $('#nav').innerHTML=Object.entries(pages).map(([id,[,title]])=>'<button class="tab" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'><span aria-hidden="true">'+icon(id)+'</span>'+title+'</button>').join('');
+  $('#office-name').innerHTML='<span class="top-pills"><span class="top-pill brandpill">'+icon('home')+h(state.office.name)+'</span><span class="top-pill">플레이스 준비 <b>'+autoPlace.filter(([id])=>state.check[id]).length+'/'+autoPlace.length+'</b></span></span>';
+  $('#nav').innerHTML=Object.entries(pages).map(([id,[,title]])=>'<button class="tab" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'><span aria-hidden="true">'+icon(id)+'</span><b class="t-full">'+title+'</b><b class="t-short">'+({home:'현황',profile:'진단',ranks:'순위',plans:'광고',ai:'AI 문구'}[id]||title)+'</b></button>').join('');
   const html=views[page]();
   const cut=page==='home'?html.indexOf('</section>')+10:html.indexOf('</header>')+9;
   $('#view').innerHTML=explains[page]?html.slice(0,cut)+explainBox(page)+html.slice(cut):html;
@@ -605,7 +646,7 @@ function presetRank(source,edit=false){
   go('ranks');
 }
 function scrollSection(id){requestAnimationFrame(()=>{const section=document.getElementById(id);section?.scrollIntoView({block:'start'});section?.focus({preventScroll:true});});}
-document.addEventListener('input',event=>stashDraft(event.target.form));
+document.addEventListener('input',event=>{const t=event.target;if(t.dataset.ai){aiState[t.dataset.ai]=trim(t.value);$('#ai-out').textContent=aiText();return;}stashDraft(t.form);});
 document.addEventListener('submit',event=>{
   const form=event.target;
   const kind=form.dataset.form;
@@ -773,6 +814,7 @@ function action(name){
   if(name==='backup')download('land3-place-backup.json',JSON.stringify({app:BACKUP_FORMAT,state},null,2),'application/json');
   if(name==='choose-backup')$('#backup-file').click();
   if(name==='copy-broker')copy(brokerLine());
+  if(name==='ai-copy')copy(aiText());
   if(name==='auto-copy-top')copy(autoTop5(autoCfg()).join('\n'));
   if(name==='auto-copy-words')copy(autoGroups(autoCfg()).map(g=>'['+g.group+']\n'+g.words.join('\n')).join('\n\n'));
   if(name==='fill-url-place'||name==='fill-url-blog'){const form=$('form[data-form=plans]');form.elements.url.value=state.office[name.slice(9)]||'';stashDraft(form);}
@@ -798,6 +840,7 @@ document.addEventListener('click',event=>{
   }
   if(b.dataset.action)action(b.dataset.action);
   if(b.dataset.nv)nvAction(b.dataset.nv,b.dataset.id);
+  if(b.dataset.aiTab){aiState.tab=b.dataset.aiTab;render();}
   if(b.dataset.seed){const form=$('form[data-form=ranks]');form.elements.keyword.value=b.dataset.seed;stashDraft(form);}
   if(b.dataset.edit){editPlan=b.dataset.edit;render();}
   if(b.dataset.copyPlan){const p=state.plans.find(r=>r.id===b.dataset.copyPlan);if(p)copy(planText(p));}
