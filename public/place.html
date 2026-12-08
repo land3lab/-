@@ -926,7 +926,7 @@ function restoreState(snapshot){
 const SYNC_KEY='land3-place-sync';
 let syncBase=null;
 try{syncBase=JSON.parse(localStorage.getItem(SYNC_KEY)||'null');}catch{}
-let syncTimer, syncActive=false, syncAgain=false, syncStatus='저장 상태 확인 중';
+let syncTimer, syncActive=false, syncAgain=false, syncConflicts=0, syncStatus='저장 상태 확인 중';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function syncLabel(){
   for(const id of ['#sidebar-sync','#home-sync','#settings-sync']){
@@ -1008,10 +1008,17 @@ async function syncState(){
         method:'PUT',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({revision:server.revision,state:proposed})
       });
-      if(write.status===409){scheduleSync(800);return;}
+      if(write.status===409){
+        // 충돌이 계속되면 끝없이 다시 쓰지 않습니다. 세 번까지만 간격을 늘려 다시 시도합니다.
+        syncConflicts+=1;
+        if(syncConflicts<=3)scheduleSync(1500*2**syncConflicts);
+        else syncMessage('기기 저장 · 계정 저장소와 맞추지 못했습니다. 이 기기에는 저장되어 있습니다. 화면을 새로 열면 다시 시도합니다.');
+        return;
+      }
       if(!write.ok)throw Error();
     }
     // 화면 상태와 같은 객체를 공유하면 이후 변경을 감지하지 못하므로 복사해 둡니다.
+    syncConflicts=0;
     syncBase=structuredClone(proposed);
     const latest=same(localAtStart,state)?proposed:mergedState(localAtStart,state,proposed);
     const changed=!same(state,latest);
