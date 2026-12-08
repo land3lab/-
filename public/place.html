@@ -14,13 +14,21 @@
 [hidden]{display:none!important}.step-list{display:grid;gap:9px;margin:12px 0}.step-row{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.step-row p{margin:3px 0 0}.step-row .btn{flex-shrink:0}.kicker{color:var(--green);font-weight:750;font-size:14px}.task-title:focus{outline:none}.record-list{display:grid;gap:8px}.record{border:1px solid var(--line);border-radius:10px;padding:11px;overflow-wrap:anywhere}.record>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px}.record small{color:var(--muted)}.pending{background:#fff4e5;padding:9px 12px;border-radius:8px}.statusline{font-size:14px;color:var(--muted);margin:8px 0 15px}.review-card{border-top:1px solid var(--line);padding:9px 0}.review-card summary{padding:5px 0}.formmsg:not(:empty){color:#8b4419}.compact-summary{display:none}.draft-line{margin:5px 0 12px;color:var(--green);font-size:14px}.inline-links{overflow-wrap:anywhere}.main{scroll-margin-top:10px}
 @media(max-width:700px){
  .sidebar{padding:12px 13px 1px}.brand{margin-bottom:9px}
- .sidebar nav{position:fixed;inset:auto 0 0;background:#111f35;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:4;overflow:visible;padding:5px 6px max(5px,env(safe-area-inset-bottom))}
+ .sidebar nav{position:fixed;inset:auto 0 0;background:#111f35;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:4;overflow:visible;padding:5px 6px max(5px,env(safe-area-inset-bottom))}
  .tab{display:grid;text-align:center;justify-items:center;align-content:center;gap:0;padding:5px 3px;min-height:49px}
+ .tab{font-size:12px;letter-spacing:-.04em}
  .tab span{display:block;width:auto;margin:0;font-size:17px;line-height:1.15}
  .tab[data-go=settings],.tab[data-go=reports]{display:none}
  .main{padding-bottom:91px}#toast{bottom:74px}.compact-summary{display:block}.responsive-ranks .tablebox{display:none}.step-row{align-items:flex-start;flex-direction:column}
  .step-row .btn,.actions .btn{min-height:42px}
 }
+.explain{background:#fff8f1;border:1px solid #f6d9bd;border-radius:13px;padding:13px 16px;margin-bottom:14px;font-size:14.5px}.explain dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}.explain dt{font-weight:750;color:#854217;white-space:nowrap}.explain dd{margin:0}
+.effect{font-size:14px;margin:0 0 10px;color:#253a94}.effect strong{background:#ecf0ff;border-radius:5px;padding:1px 7px;margin-right:6px;font-size:13px}
+.goal{border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:8px}.goal:has(input:checked){border-color:#4d67d1;background:#f4f6ff}.goal small b{color:#253a94;font-weight:700;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 14px}.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c7d2e1;border-radius:50px;padding:6px 12px;font-size:14px;cursor:pointer;background:#fff}.chip:has(input:checked){border-color:#4d67d1;background:#ecf0ff;font-weight:700}.chip input{accent-color:var(--blue)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}.steps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.steps .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e8edf6;font-weight:750;font-size:13px}.steps li.done{background:#f3faf6}.steps li.done .n{background:#cdebdc;color:var(--green)}.steps li.now{border-color:#4d67d1;box-shadow:0 0 0 2px #4d67d133}.steps small{display:block;color:var(--muted);font-size:13.5px}
+.fieldguide{margin:0}.fieldguide dt{font-weight:750;margin-top:9px}.fieldguide dt:first-child{margin-top:0}.fieldguide dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+@media(max-width:700px){.steps li{grid-template-columns:30px minmax(0,1fr)}.steps li .btn{grid-column:2;justify-self:start}.step-row .actions{margin-top:0}}
 </style>
 </head>
 <body>
@@ -42,13 +50,13 @@ const KEY='land3-place';
 const BACKUP_FORMAT='land3-place-v1';
 const initial={
   office:{name:'미스터홈즈 관악센터',region:'관악구',area:'서울대입구역, 봉천동, 신림동',service:'아파트 매매, 원룸 전월세, 상가 임대, 재개발 상담',place:'',blog:'',goal:10000},
-  check:{}, profile:{keywords:'',intro:''}, tracking:[], changes:[], ranks:[], plans:[], reports:[]
+  check:{}, profile:{keywords:'',intro:''}, wizard:{goals:[],regions:[],services:[],budget:0}, tracking:[], changes:[], ranks:[], plans:[], reports:[]
 };
 function read(){
   try{
     const saved=JSON.parse(localStorage.getItem(KEY));
     if(!saved)return structuredClone(initial);
-    return {...structuredClone(initial),...saved,office:{...initial.office,...saved.office}};
+    return {...structuredClone(initial),...saved,office:{...initial.office,...saved.office},wizard:{...initial.wizard,...saved.wizard}};
   }catch{return structuredClone(initial);}
 }
 let state=read(), toastTimer, editPlan='', rankPreset=null, rankFilter={keyword:'',lane:'',device:'',location:''};
@@ -85,7 +93,7 @@ const smartLink='https://new.smartplace.naver.com/';
 const adsLink='https://ads.naver.com/';
 const searchLink=word=>'https://search.naver.com/search.naver?query='+encodeURIComponent(word);
 const sources={first:'https://www.youtube.com/watch?v=DYfm6Zx2SJ0',second:'https://www.youtube.com/watch?v=zG329PpkDwE',place:'https://ads.naver.com/help/faq/1353',slots:'https://ads.naver.com/help/faq/394',extensions:'https://ads.naver.com/help/faq/1015'};
-const pages={home:['▦','운영 현황'],profile:['✓','플레이스 진단'],ranks:['≋','검색 순위'],plans:['◈','광고 설계'],reports:['▤','광고 성과'],settings:['⚙','설정']};
+const pages={home:['▦','운영 현황'],start:['★','추천'],profile:['✓','플레이스 진단'],ranks:['≋','검색 순위'],plans:['◈','광고 설계'],reports:['▤','광고 성과'],settings:['⚙','설정']};
 const lanes=['자연 노출','플레이스광고','파워링크'];
 const adTypes=['파워링크','플레이스광고'];
 const devices=['모바일','PC'];
@@ -170,9 +178,9 @@ function home(){
     pending&&pending.baseline?button('같은 조건으로 측정','data-change-repeat="'+h(pending.id)+'"','primary'):
     button('플레이스 진단','data-go="profile"','primary');
   return '<section class="hero"><div><h1>플레이스 운영 현황</h1><p>'+h(configured?'주력 검색어의 순위를 확인하고 다음 개선 항목을 점검하세요.':'플레이스 주소와 주력 검색어를 등록하면 첫 순위를 기록할 수 있습니다.')+'</p></div></section>'
-    +(!configured?setupPanel():card('오늘 할 일','<div class="step-list">'
-    +task(missing?missing+' 첫 순위 기록':pending?'변경한 항목 다시 측정':next?next[1]+' 점검':'주력 검색어 재측정',
-      missing?'네이버에서 자연 노출 결과를 확인합니다.':pending?pending.note:next?guides[next[0]][0]:'이전 관측과 같은 기기·위치·지면에서 비교합니다.',first)
+    +(!configured?setupPanel():card('오늘 할 일','<div class="step-list">'+pickTask()
+    +(homeGuide()||task(missing?missing+' 첫 순위 기록':pending?'변경한 항목 다시 측정':next?next[1]+' 점검':'주력 검색어 재측정',
+      missing?'네이버에서 자연 노출 결과를 확인합니다.':pending?pending.note:next?guides[next[0]][0]:'이전 관측과 같은 기기·위치·지면에서 비교합니다.',first))
     +task('플레이스 변경 기록','대표 사진, 소개, 키워드 등 실제로 바꾼 항목을 남깁니다.',button('변경 기록','data-go="ranks" data-section="change-log"'))
     +task('광고 초안 준비','주력 지역과 상담 분야를 정해 광고 문구를 만듭니다.',button('광고 설계','data-go="plans"'))+'</div>'))
     +'<div class="statusline" id="home-sync"></div><div class="stats">'+metric('진단 완료',done+' / '+checks.length,'자체 점검 기준')+metric('최근 자연 노출',top?rankName(top):'미기록',top?top.keyword:'검색 결과를 확인해 기록')+metric('이번 달 광고비',thisMonth.length?won(m.spend):'미기록','입력한 광고 성과 기준')+metric('이번 달 상담당 비용',ratio(m.spend,m.leads),thisMonth.length?'상담 '+fmt(m.leads)+'건':'상담 실적을 입력하면 계산')+'</div>'
@@ -194,7 +202,7 @@ function profile(){
   const done=checks.filter(([id])=>state.check[id]).length;
   const draft=drafts.profile||state.profile;
   return head('플레이스 진단','미완료 항목을 열어 수정 방법을 확인하고, 네이버에서 반영한 내용을 기록하세요.')
-    +'<div class="columns">'+card('업체 정보 점검 · '+done+'/'+checks.length,'<div class="progress"><span style="width:'+(done/checks.length*100)+'%"></span></div>'+checks.map(([id,title,desc])=>'<details class="review-card" data-guide-id="'+id+'"'+(!state.check[id]&&checks.find(([key])=>!state.check[key])?.[0]===id?' open':'')+'><summary>'+h(title)+' '+pill(state.check[id]?'완료':'점검 필요',state.check[id]?'good':'warn')+'</summary><p class="hint">'+h(guides[id][0])+'</p>'+(guideText(id)?'<div class="copybox">'+h(guideText(id))+'</div>':'')+'<div class="actions">'+(guideText(id)?button('예시 복사','data-copy-guide="'+id+'"','mini'):'')+(id==='measure'?button('검색 순위','data-go="ranks"','mini'):link(smartLink,'네이버에서 수정'))+button('변경 기록','data-change-guide="'+id+'"','mini')+'</div><label class="check"><input type="checkbox" data-check="'+id+'"'+(state.check[id]?' checked':'')+'><span>'+h(desc)+'</span></label></details>').join(''))
+    +'<div class="columns">'+card('업체 정보 점검 · '+done+'/'+checks.length,'<div class="progress"><span style="width:'+(done/checks.length*100)+'%"></span></div>'+checks.map(([id,title,desc])=>'<details class="review-card" data-guide-id="'+id+'"'+(!state.check[id]&&checks.find(([key])=>!state.check[key])?.[0]===id?' open':'')+'><summary>'+h(title)+' '+pill(state.check[id]?'완료':'점검 필요',state.check[id]?'good':'warn')+'</summary><p class="hint">'+h(guides[id][0])+'</p><p class="effect"><strong>영향</strong>'+h(effects[id])+'</p>'+(guideText(id)?'<div class="copybox">'+h(guideText(id))+'</div>':'')+'<div class="actions">'+(guideText(id)?button('예시 복사','data-copy-guide="'+id+'"','mini'):'')+(id==='measure'?button('검색 순위','data-go="ranks"','mini'):link(smartLink,'네이버에서 수정'))+button('변경 기록','data-change-guide="'+id+'"','mini')+'</div><label class="check"><input type="checkbox" data-check="'+id+'"'+(state.check[id]?' checked':'')+'><span>'+h(desc)+'</span></label></details>').join(''))
     +card('대표 키워드·소개 초안','<form data-form="profile">'+draftStatus()+'<div class="actions">'+button('초안 채우기','data-action="profile-draft"','primary')+'</div><div class="formgrid">'+field('대표 키워드 · 최대 5개','keywords',draft.keywords,{wide:true,textarea:true,max:400,placeholder:'한 줄에 하나씩 입력'})+field('상세 소개 초안','intro',draft.intro,{wide:true,textarea:true,max:2000,placeholder:'주요 상담 분야와 방문 방법을 적어주세요.'})+'</div><div class="formmsg" role="alert"></div><div class="actions">'+submit('초안 저장')+button('키워드 복사','data-action="copy-keywords"')+button('소개 복사','data-action="copy-profile"')+'</div></form><p class="hint">초안을 검토한 뒤 실제 영업시간과 방문 방법을 추가하세요.</p>')+'</div>';
 }
 function keywordSeeds(){
@@ -287,7 +295,7 @@ function plans(){
     return '<details'+(q===prior?' open':'')+'><summary>'+h(q.group)+' · '+h(q.type)+'</summary><p class="hint">'+h(q.campaign)+' · 30일 계획 '+won(q.budget*30)+' · 기본 입찰 '+won(q.bid)+'</p><div class="metricline">'+pill(flags.length?'점검 '+flags.length+'건':'기초 점검 완료',flags.length?'warn':'good')+'</div>'
     +(flags.length?'<ul class="guidance">'+flags.map(flag=>'<li>'+h(flag)+'</li>').join('')+'</ul>':'')+'<div class="actions">'+button('수정','data-edit="'+h(q.id)+'"','mini')+button('초안 복사','data-copy-plan="'+h(q.id)+'"','mini')+button('삭제','data-delete="plans" data-id="'+h(q.id)+'"','mini')+link(q.url,'도착 페이지 확인')+'</div></details>';
   }).join(''):empty('저장한 광고그룹이 없습니다.'))
-  +card('광고 등록 전 확인','<ul class="guidance"><li>파워링크는 검색어, 소재, 블로그·홈페이지의 실제 내용이 일치하는지 확인합니다.</li><li>플레이스광고는 업체 정보, 사진, 상담 연결을 확인합니다.</li><li>개별 매물은 확인된 사실만 입력하고 필요한 중개대상물 표시사항은 게시 전에 점검하세요.</li></ul><div class="actions">'+link(adsLink,'네이버 광고주센터')+link(sources.slots,'부동산 노출 지면')+'</div>')+'</div></div>';
+  +card('각 항목이 하는 일',fieldGuide(planFields))+card('광고 등록 전 확인','<ul class="guidance"><li>파워링크는 검색어, 소재, 블로그·홈페이지의 실제 내용이 일치하는지 확인합니다.</li><li>플레이스광고는 업체 정보, 사진, 상담 연결을 확인합니다.</li><li>개별 매물은 확인된 사실만 입력하고 필요한 중개대상물 표시사항은 게시 전에 점검하세요.</li></ul><div class="actions">'+link(adsLink,'네이버 광고주센터')+link(sources.slots,'부동산 노출 지면')+'</div>')+'</div></div>';
 }
 let reportFilter={month:date().slice(0,7),type:'전체'};
 function reports(){
@@ -300,6 +308,7 @@ function reports(){
   +'<div class="stats">'+metric('클릭률 · CTR',pct(m.clicks,m.views),'클릭 ÷ 노출')+metric('클릭당 비용 · CPC',ratio(m.spend,m.clicks),'광고비 ÷ 클릭')+metric('광고 상담',rows.length?fmt(m.leads)+'건':'미기록','상담 전환율 '+pct(m.leads,m.clicks))+metric('상담당 비용 · CPA',ratio(m.spend,m.leads),'목표 '+(state.office.goal?won(state.office.goal):'미설정'))+'</div>'
   +'<div class="columns">'+card('일별 성과 입력','<form data-form="reports"><div class="formgrid">'+field('집계일','date',date(),{type:'date',required:true})+field('광고 유형','type',adTypes[0],{items:adTypes})+field('광고그룹','group','',{required:true,max:80,wide:true,placeholder:'광고주센터 그룹명과 동일하게 입력'})+['views','clicks','spend','leads'].map((key,i)=>field(['노출수','클릭수','광고비 · 원','광고 상담 건수'][i],key,'',{type:'number',required:true})).join('')+'</div><p class="hint">같은 집계일·유형·그룹을 저장하면 수치가 갱신됩니다. 상담 중복을 줄이기 위해 같은 고객의 여러 문의는 한 건으로 집계하세요.</p><div class="formmsg" role="alert"></div><div class="actions">'+submit('성과 저장')+link(adsLink,'광고주센터')+'</div></form>')
   +card('유형별 성과','<p class="note">'+h(review)+'</p>'+(rows.length?table(['유형','노출','클릭','CTR','광고비','CPC','상담','CPA'],typeRows):empty('조회 조건에 해당하는 성과가 없습니다.')))+'</div>'
+  +card('숫자 읽는 법',fieldGuide(metricFields))
   +card('성과 기록',(rows.length?table(['날짜','유형','그룹','노출','클릭','광고비','상담','관리'],rows.map(r=>[h(r.date),h(r.type),h(r.group),fmt(r.views),fmt(r.clicks),won(r.spend),fmt(r.leads),button('삭제','data-delete="reports" data-id="'+h(r.id)+'"','mini')])):empty('표시할 기록이 없습니다.'))+'<div class="actions">'+button('성과 CSV','data-action="export-reports"')+'</div>');
 }
 function settings(){
@@ -308,12 +317,164 @@ function settings(){
   +'<div class="columns">'+card('사무소 정보','<form data-form="settings"><div class="formgrid">'+field('사무소명','name',p.name,{max:100,required:true})+field('기준 지역','region',p.region,{max:80,required:true})+field('세부 활동지역 · 쉼표로 구분','area',p.area,{max:250,wide:true})+field('주력 업무 · 쉼표로 구분','service',p.service,{max:250,wide:true})+field('네이버플레이스 URL','place',p.place,{type:'url',wide:true,placeholder:'https://map.naver.com/…'})+field('주력 검색어 · 최대 3개','tracking',state.tracking.join(', '),{max:310,wide:true})+field('블로그·홈페이지 URL','blog',p.blog,{type:'url',wide:true})+field('목표 상담당 비용 · 원','goal',p.goal,{type:'number',required:true,wide:true})+'</div><div class="formmsg" role="alert"></div><div class="actions">'+submit('설정 저장')+'</div></form>')
   +card('데이터 백업','<p id="settings-sync" class="statusline"></p><p>기록은 JSON 파일로도 백업할 수 있습니다.</p><div class="actions">'+button('백업 다운로드','data-action="backup"')+button('백업 불러오기','data-action="choose-backup"')+'</div><input id="backup-file" type="file" accept=".json,application/json" hidden><p class="hint">백업 파일을 불러오면 현재 브라우저의 기록이 교체됩니다.</p>')+'</div>';
 }
-const views={home,profile,ranks,plans,reports,settings};
+
+// ── 화면별 설명: 여기서 할 일 / 영향을 주는 것 / 끝나면 ──
+const explains={
+  home:['오늘 할 일 한 가지를 확인하고 버튼을 눌러 바로 처리합니다.','무엇부터 할지 정해 줍니다. 진단·순위·광고 기록이 쌓일수록 다음 할 일이 정확해집니다.','[추천]에서 하고 싶은 일을 고르면 전체 순서가 만들어집니다.'],
+  start:['하고 싶은 일을 고르고, 지역과 업무를 선택한 뒤 [추천대로 채우기]를 누릅니다.','주력 검색어, 대표 키워드, 소개 초안, 광고그룹 초안이 한 번에 채워지고 할 일 순서가 정해집니다.','[진행 순서]의 "지금 할 일"부터 차례로 처리합니다.'],
+  profile:['항목을 하나씩 열어 설명대로 네이버 스마트플레이스에서 고친 뒤 체크합니다.','내 사무소가 어떤 검색어에 뜨는지, 목록에서 눌러 보는지, 문의로 이어지는지에 영향을 줍니다.','고친 항목은 [변경 기록]에 남기고 며칠 뒤 같은 조건으로 순위를 다시 잽니다.'],
+  ranks:['네이버에서 검색어를 직접 검색해 내 사무소가 몇 번째인지 적습니다.','순위 자체를 바꾸지는 않습니다. 무엇을 고쳤을 때 효과가 있었는지 판단하는 근거가 됩니다.','플레이스를 고친 날 [변경 기록]을 남기고, 같은 검색어·기기·위치로 다시 측정합니다.'],
+  plans:['광고주센터에 등록하기 전에 캠페인·광고그룹·문구를 미리 정리합니다.','광고가 어떤 검색어에 뜨고, 하루에 얼마까지 쓰이고, 누른 사람이 무엇을 보게 되는지를 정합니다. 이 앱은 광고를 등록하거나 결제하지 않습니다.','점검 문구가 없어지면 [초안 복사]로 광고주센터에 옮겨 적습니다.'],
+  reports:['광고주센터의 노출·클릭·광고비와 그날 실제 상담 건수를 적습니다.','상담 한 건을 얻는 데 든 비용을 보여 줍니다. 광고를 늘릴지, 줄일지, 문구를 바꿀지 판단하는 근거가 됩니다.','상담당 비용이 목표보다 높으면 [숫자 읽는 법]을 보고 고칠 곳을 정합니다.'],
+  settings:['사무소 이름, 활동 지역, 주력 업무, 목표 상담당 비용을 적습니다.','추천 키워드, 소개 초안, 광고 문구가 모두 여기 적은 지역과 업무로 만들어집니다.','[추천]으로 가서 하고 싶은 일을 고릅니다.']
+};
+function explainBox(page){
+  const e=explains[page];
+  return '<aside class="explain" aria-label="이 화면 설명"><dl><dt>여기서 할 일</dt><dd>'+h(e[0])+'</dd><dt>영향을 주는 것</dt><dd>'+h(e[1])+'</dd><dt>끝나면</dt><dd>'+h(e[2])+'</dd></dl></aside>';
+}
+const effects={
+  basic:'내 사무소가 어떤 지역·업종 검색에 연결되는지와 고객의 신뢰. 틀린 전화번호나 영업시간은 문의를 놓치게 합니다.',
+  photo:'검색 목록에서 내 사무소를 눌러 보는 비율. 간판과 입구가 보이면 방문 고객이 헤매지 않습니다.',
+  terms:'어떤 검색어와 연결되는지. 실제로 하지 않는 지역·업무를 넣으면 찾아온 고객이 바로 나갑니다.',
+  intro:'검색어와의 연관성, 그리고 읽은 사람이 문의할지 결정하는 데 영향을 줍니다.',
+  links:'플레이스를 본 사람이 전화·톡톡·예약으로 이어지는 비율. 광고를 하기 전에 먼저 확인해야 합니다.',
+  news:'지금 운영 중인 사무소라는 인상과 재방문. 오래된 정보는 신뢰를 떨어뜨립니다.',
+  review:'처음 보는 고객의 신뢰와 클릭. 답변은 다음 고객이 읽습니다.',
+  measure:'순위에는 영향이 없지만, 무엇이 효과가 있었는지 알 수 있게 해 줍니다.'
+};
+const planFields=[
+  ['광고 유형','플레이스광고는 지도 목록의 광고 자리에, 파워링크는 통합검색 상단의 광고 자리에 나옵니다. 둘 다 누를 때만 비용이 나갑니다.'],
+  ['광고 키워드 (파워링크)','어떤 검색어에 광고가 뜰지 정합니다. 넓은 말일수록 클릭은 많고 상담으로 이어지는 비율은 낮아지기 쉽습니다.'],
+  ['일예산','하루에 쓸 수 있는 최대 금액입니다. 이 금액에 닿으면 그날 광고가 멈춥니다.'],
+  ['기본 입찰가','클릭 한 번에 낼 수 있는 최대 금액입니다. 높을수록 위쪽에 나올 가능성이 커지고 클릭당 비용도 오릅니다. 앱이 정해 주지 않으니 광고주센터에서 확인한 값을 넣으세요.'],
+  ['도착 페이지','광고를 누른 사람이 보게 되는 화면입니다. 광고 문구와 내용이 다르면 바로 나가서 광고비만 쓰입니다.'],
+  ['소재 A / B','광고에 보이는 제목과 설명입니다. 두 가지를 함께 돌려 어느 쪽이 더 많이 눌리는지 비교합니다.'],
+  ['확장소재','광고에 전화번호·추가 설명·링크 등을 덧붙입니다. 광고가 차지하는 자리가 커져 눈에 더 띕니다.']
+];
+const metricFields=[
+  ['클릭률 (CTR)이 낮다','광고가 보였지만 눌리지 않았습니다. 광고 제목·설명이나 대표 사진을 바꿔 보세요.'],
+  ['클릭당 비용 (CPC)이 높다','입찰가가 높거나 경쟁이 심한 검색어입니다. 동 이름·역 이름이 붙은 세부 검색어로 옮겨 보세요.'],
+  ['상담 전환율이 낮다','눌렀지만 문의하지 않았습니다. 도착 페이지 내용과 전화·톡톡·예약 버튼을 먼저 점검하세요.'],
+  ['상담당 비용 (CPA)이 목표보다 높다','광고그룹별로 나눠 보고, 비용만 쓰고 상담이 없는 그룹의 예산을 줄이세요.']
+];
+function fieldGuide(rows){return '<dl class="fieldguide">'+rows.map(([t,d])=>'<dt>'+h(t)+'</dt><dd>'+h(d)+'</dd>').join('')+'</dl>';}
+
+// ── 추천: 하고 싶은 일을 고르면 초안과 할 일 순서를 만든다 ──
+const goalDefs=[
+  ['rank','지도 검색에서 더 위에 보이고 싶다','플레이스 정보·대표 키워드·사진을 채우고 순위를 기록합니다.','자연 노출 순위'],
+  ['lead','전화·문의를 늘리고 싶다','문의 버튼, 사진, 소개, 후기 답변을 손봅니다.','플레이스를 본 사람이 상담으로 이어지는 비율'],
+  ['placead','플레이스광고를 시작하고 싶다','지도 목록의 광고 자리에 올릴 광고그룹 초안을 만듭니다.','지도 검색 결과의 광고 노출 (누를 때 과금)'],
+  ['powerlink','파워링크를 시작하고 싶다','검색어별 광고 문구와 도착 페이지 초안을 만듭니다.','통합검색 상단의 광고 노출 (누를 때 과금)'],
+  ['cost','광고비가 아깝지 않은지 확인하고 싶다','광고비·클릭·상담을 입력해 상담 한 건당 비용을 봅니다.','광고를 늘릴지 줄일지에 대한 판단'],
+  ['proof','바꾼 것이 효과 있었는지 알고 싶다','변경 전과 후의 순위를 같은 조건으로 비교합니다.','다음에 무엇을 고칠지에 대한 판단']
+];
+const goalChecks={rank:['basic','terms','photo','intro','news','review'],lead:['links','photo','intro','review'],placead:['basic','photo','links'],powerlink:['links']};
+function wizard(){
+  const w=state.wizard||{};
+  const list=x=>Array.isArray(x)?x.filter(v=>typeof v==='string'):[];
+  return {goals:list(w.goals),regions:list(w.regions),services:list(w.services),budget:Number.isFinite(w.budget)?w.budget:0};
+}
+function recommend(){
+  const w=wizard(), o=state.office;
+  const areas=split(o.area), all=split(o.service);
+  const regions=w.regions.length?w.regions:[areas[0]||o.region];
+  const services=w.services.length?w.services:all.slice(0,2);
+  const pairs=regions.flatMap(r=>(services.length?services:['부동산 상담']).map(sv=>({r,sv,word:r+' '+sv})));
+  const tracking=[...new Set([regions[0]+' 부동산',...pairs.map(x=>x.word)])].slice(0,3);
+  const keywords=[...new Set([o.region+' 부동산',...regions.map(r=>r+' 부동산'),...pairs.map(x=>x.word)])].slice(0,5);
+  const intro=o.name+'입니다. '+regions.join(', ')+'에서 '+(services.join(', ')||'부동산 중개')+' 상담을 진행합니다. 문의하실 때 관심 지역과 거래 유형, 희망 일정, 예산을 함께 알려주시면 상담에 도움이 됩니다.';
+  const powers=w.goals.includes('powerlink')?pairs.slice(0,3):[];
+  const count=powers.length+(w.goals.includes('placead')?1:0);
+  const daily=w.budget&&count?Math.floor(w.budget/30/count/100)*100:0;
+  const campaign=(o.region+' 중개 상담').slice(0,80);
+  const blank={keyword:'',excluded:'',landingTopic:'',title2:'',text2:'',extensions:[],bid:0,budget:daily,campaign};
+  const plans=[];
+  if(w.goals.includes('placead'))plans.push({...blank,type:'플레이스광고',group:(o.region+' 플레이스').slice(0,80),region:regions[0],service:services[0]||'부동산 상담',url:o.place,title1:(o.name+' · '+regions[0]+' '+(services[0]||'부동산')+' 상담').slice(0,80),text1:''});
+  for(const x of powers)plans.push({...blank,type:'파워링크',group:x.word.slice(0,80),region:x.r,service:x.sv,keyword:[x.word,x.word+' 상담',x.word+' 중개'].join('\n'),url:o.blog,title1:(x.word+' 상담').slice(0,80),text1:(x.word+' 관련 조건과 거래 절차를 상담하세요.').slice(0,220),title2:(x.word+' 중개 안내').slice(0,80),text2:'희망 위치, 예산, 일정을 알려주시면 확인할 항목과 상담 절차를 안내합니다.',extensions:['추가제목','추가설명','서브링크','플레이스정보']});
+  return {tracking,keywords,intro,plans,daily};
+}
+function recommendApplied(){
+  const r=recommend();
+  return Boolean(state.tracking.length&&state.profile.keywords&&r.plans.every(p=>state.plans.some(x=>x.type===p.type&&x.group===p.group)));
+}
+function planSteps(){
+  const w=wizard(), g=id=>w.goals.includes(id), steps=[];
+  const add=(title,why,done,action)=>steps.push({title,why,done:Boolean(done),action});
+  const sorted=[...state.ranks].sort(recent);
+  add('플레이스 주소와 주력 검색어 등록','순위를 기록하고 추천을 만드는 기준이 됩니다.',state.office.place&&state.tracking.length,button('등록하기','data-go="'+(state.office.place?'settings':'home')+'"','mini'));
+  add('추천 키워드·소개·광고 초안 채우기','대표 키워드, 소개 초안, 광고그룹 초안이 한 번에 준비됩니다.',recommendApplied(),button('추천대로 채우기','data-action="apply-recommend"','mini primary'));
+  const ids=checks.map(c=>c[0]).filter(id=>Object.entries(goalChecks).some(([goal,list])=>g(goal)&&list.includes(id)));
+  for(const id of ids)add(checks.find(c=>c[0]===id)[1]+' 점검',effects[id],state.check[id],button('진단 열기','data-go="profile"','mini'));
+  if(g('rank')||g('proof')){
+    const missing=state.tracking.find(word=>!sorted.some(r=>r.keyword===word&&r.lane==='자연 노출'));
+    add('주력 검색어 첫 순위 기록','지금 순위를 남겨야 나중에 좋아졌는지 알 수 있습니다.',state.tracking.length&&!missing,missing?button('순위 기록','data-track="'+h(missing)+'"','mini'):button('검색 순위','data-go="ranks"','mini'));
+    add('플레이스에서 고친 내용 기록','언제 무엇을 바꿨는지 남겨야 순위 변화와 연결할 수 있습니다.',state.changes.length,button('변경 기록','data-go="ranks" data-section="change-log"','mini'));
+    const pending=[...state.changes].sort(recent).find(c=>c.baseline&&!changeComparison(c).after);
+    add('같은 조건으로 다시 측정','변경 전후를 같은 검색어·기기·위치로 비교해 효과를 확인합니다.',state.changes.some(c=>c.baseline&&changeComparison(c).after),pending?button('다시 측정','data-change-repeat="'+h(pending.id)+'"','mini'):button('검색 순위','data-go="ranks"','mini'));
+  }
+  for(const [goal,type] of [['placead','플레이스광고'],['powerlink','파워링크']]){
+    if(!g(goal))continue;
+    const mine=state.plans.filter(p=>p.type===type);
+    add(type+' 예산·입찰가 입력','하루에 쓸 금액과 클릭당 최대 금액을 정해야 광고비를 통제할 수 있습니다.',mine.length&&mine.every(p=>p.budget&&p.bid),button('광고 설계','data-go="plans"','mini'));
+    add(type+' 초안 점검 마치기','문구와 도착 페이지가 맞아야 누른 사람이 문의로 이어집니다.',mine.length&&mine.every(p=>!planChecks(p).length),button('광고 설계','data-go="plans"','mini'));
+  }
+  if(g('cost')||g('placead')||g('powerlink'))add('광고 성과 입력','광고비와 실제 상담을 함께 적어야 상담 한 건당 비용을 알 수 있습니다.',state.reports.length,button('광고 성과','data-go="reports"','mini'));
+  return steps;
+}
+function applyRecommend(){
+  const r=recommend(), done=[];
+  if(!state.tracking.length){state.tracking=r.tracking;done.push('주력 검색어 '+r.tracking.length+'개');}
+  const hasProfile=state.profile.keywords||state.profile.intro;
+  const sameProfile=state.profile.keywords===r.keywords.join('\n')&&state.profile.intro===r.intro;
+  if(!sameProfile&&(!hasProfile||window.confirm('이미 저장한 대표 키워드·소개 초안을 추천 내용으로 바꿀까요?'))){
+    state.profile={keywords:r.keywords.join('\n'),intro:r.intro};delete drafts.profile;saveDrafts();done.push('대표 키워드·소개 초안');
+  }
+  let added=0;
+  for(const p of r.plans){
+    if(state.plans.some(x=>x.type===p.type&&x.group===p.group))continue;
+    state.plans.push({...p,id:newId(),created:Date.now()});added++;
+  }
+  if(added)done.push('광고그룹 초안 '+added+'개');
+  if(save())notice(done.length?done.join(', ')+' 채웠습니다.':'이미 모두 반영되어 있습니다.');
+  render();
+}
+function pickTask(){return wizard().goals.length?'':task('하고 싶은 일 고르기','목표를 고르면 앱이 키워드·소개·광고 초안과 할 일 순서를 만들어 줍니다.',button('추천 받기','data-go="start"','primary'));}
+function homeGuide(){
+  if(!wizard().goals.length)return '';
+  const steps=planSteps(), next=steps.find(x=>!x.done), left=steps.filter(x=>!x.done).length;
+  if(!next)return task('고른 목표의 할 일을 모두 마쳤습니다','순위와 광고 성과를 주기적으로 기록해 변화를 확인하세요.',button('진행 순서','data-go="start"'));
+  return task(next.title,next.why+' · 남은 단계 '+left+'개','<div class="actions">'+next.action.replace('btn mini','btn')+button('전체 순서','data-go="start"')+'</div>');
+}
+function start(){
+  const w=wizard(), o=state.office;
+  const areas=[...new Set([...split(o.area),o.region].filter(Boolean))], services=split(o.service);
+  const ads=w.goals.includes('placead')||w.goals.includes('powerlink');
+  const chip=(key,value,list)=>'<label class="chip"><input type="checkbox" data-wizard="'+key+'" value="'+h(value)+'"'+(list.includes(value)?' checked':'')+'>'+h(value)+'</label>';
+  let out=head('추천','하고 싶은 일을 고르면 앱이 키워드·소개·광고 초안과 할 일 순서를 만들어 줍니다.')
+    +card('1. 하고 싶은 일 고르기',goalDefs.map(([id,title,what,effect])=>'<label class="check goal"><input type="checkbox" data-wizard="goals" value="'+id+'"'+(w.goals.includes(id)?' checked':'')+'><span><strong>'+h(title)+'</strong><small>'+h(what)+'</small><small><b>영향</b> '+h(effect)+'</small></span></label>').join(''))
+    +card('2. 지역과 업무 고르기','<h3>지역</h3><div class="chips">'+areas.map(v=>chip('regions',v,w.regions)).join('')+'</div><h3>업무</h3><div class="chips">'+(services.length?services.map(v=>chip('services',v,w.services)).join(''):'<span class="muted">설정에서 주력 업무를 먼저 적어 주세요.</span>')+'</div>'
+      +(ads?'<label class="field">한 달 광고 예산 · 원 (선택)<input type="number" min="0" step="10000" data-wizard="budget" value="'+(w.budget||'')+'" placeholder="예: 300000"></label><p class="hint">적으면 광고그룹 수로 나눠 일예산을 채웁니다. 입찰가는 앱이 정하지 않습니다.</p>':'')
+      +'<p class="hint">고르지 않으면 첫 번째 지역과 앞의 두 업무로 만듭니다. 목록에 없는 지역·업무는 <button type="button" class="btn mini" data-go="settings">설정</button>에서 추가하세요.</p>');
+  if(!w.goals.length)return out+empty('하고 싶은 일을 하나 이상 고르면 추천 결과가 여기에 나옵니다.');
+  const r=recommend(), applied=recommendApplied();
+  out+=card('3. 추천 결과','<h3>주력 검색어 (순위를 기록할 검색어)</h3><div class="copybox">'+h((state.tracking.length?state.tracking:r.tracking).join('\n'))+'</div>'+(state.tracking.length?'<p class="hint">이미 등록한 주력 검색어를 그대로 씁니다.</p>':'')
+    +'<h3 style="margin-top:14px">대표 키워드 5개</h3><div class="copybox">'+h(r.keywords.join('\n'))+'</div>'
+    +'<h3 style="margin-top:14px">상세 소개 초안</h3><div class="copybox">'+h(r.intro)+'</div>'
+    +(r.plans.length?'<h3 style="margin-top:14px">광고그룹 초안 '+r.plans.length+'개</h3><ul class="list">'+r.plans.map(p=>'<li><strong>'+h(p.group)+'</strong> '+pill(p.type)+'<br><small class="muted">'+h(p.title1)+(p.budget?' · 일예산 '+won(p.budget):' · 일예산 직접 입력')+' · 입찰가 직접 입력</small></li>').join('')+'</ul>':'')
+    +'<p class="note">추천은 설정에 적은 지역·업무로 만든 초안입니다. 실제로 하지 않는 지역·업무가 있으면 빼고, 영업시간과 방문 방법은 직접 추가하세요.</p>'
+    +'<div class="actions">'+button(applied?'추천 반영됨':'추천대로 채우기','data-action="apply-recommend"','primary')+button('진단에서 확인','data-go="profile"')+(r.plans.length?button('광고 설계에서 확인','data-go="plans"'):'')+'</div>');
+  const steps=planSteps(), nowIndex=steps.findIndex(x=>!x.done);
+  out+=card('4. 진행 순서 · '+steps.filter(x=>x.done).length+'/'+steps.length,'<ol class="steps">'+steps.map((x,i)=>'<li class="'+(x.done?'done':i===nowIndex?'now':'')+'"><span class="n" aria-hidden="true">'+(x.done?'✓':i+1)+'</span><div><strong>'+h(x.title)+'</strong>'+(i===nowIndex?' '+pill('지금 할 일'):x.done?' '+pill('완료','good'):'')+'<small>'+h(x.why)+'</small></div>'+(x.done?'':x.action)+'</li>').join('')+'</ol>');
+  return out;
+}
+const views={home,start,profile,ranks,plans,reports,settings};
 function render(){
   const page=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'home';
   $('#office-name').textContent=state.office.name;
   $('#nav').innerHTML=Object.entries(pages).map(([id,[icon,title]])=>'<button class="tab" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span>'+title+'</button>').join('');
-  $('#view').innerHTML=views[page]();
+  const html=views[page]();
+  const cut=page==='home'?html.indexOf('</section>')+10:html.indexOf('</header>')+9;
+  $('#view').innerHTML=html.slice(0,cut)+explainBox(page)+html.slice(cut);
   syncPlan();
   syncLabel();
   rankPreset=null;
@@ -493,6 +654,7 @@ function action(name){
   if(name==='export-reports')csv('land3-place-ads.csv',['집계일','유형','광고그룹','노출','클릭','광고비','상담','CTR','CPC','CPA'],[...state.reports].sort(recent).map(r=>[r.date,r.type,r.group,r.views,r.clicks,r.spend,r.leads,pct(r.clicks,r.views),r.clicks?Math.round(r.spend/r.clicks):'',r.leads?Math.round(r.spend/r.leads):'']));
   if(name==='backup')download('land3-place-backup.json',JSON.stringify({app:BACKUP_FORMAT,state},null,2),'application/json');
   if(name==='choose-backup')$('#backup-file').click();
+  if(name==='apply-recommend')applyRecommend();
 }
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
@@ -553,6 +715,15 @@ document.addEventListener('change',async event=>{
     const checkbox=document.querySelector('[data-check="'+focused+'"]');
     if(checkbox){checkbox.closest('details').open=true;checkbox.focus({preventScroll:true});}
   }
+  if(t.dataset.wizard){
+    const w=wizard(), key=t.dataset.wizard;
+    if(key==='budget')w.budget=Math.max(0,Math.round(num(t.value)));
+    else w[key]=t.checked?[...new Set([...w[key],t.value])]:w[key].filter(x=>x!==t.value);
+    state.wizard=w;save();render();
+    const again=[...document.querySelectorAll('[data-wizard="'+key+'"]')].find(x=>key==='budget'||x.value===t.value);
+    again?.focus({preventScroll:true});
+    return;
+  }
   stashDraft(t.form);
   if(t.form?.dataset.form==='plans'&&t.name==='type')syncPlan();
   if(t.form?.id==='rank-filters'){rankFilter[t.name]=t.value==='전체'?'':t.value;render();document.querySelector('#rank-filters [name="'+t.name+'"]')?.focus({preventScroll:true});}
@@ -609,7 +780,7 @@ function uniqueRecent(rows,key){
 }
 function mergedState(base,local,remote){
   const result={...remote};
-  for(const key of ['office','profile','check'])result[key]=mergeEntry(base[key],local[key],remote[key]);
+  for(const key of ['office','profile','check','wizard'])result[key]=mergeEntry(base[key]||{},local[key]||{},remote[key]||{});
   result.tracking=same(base.tracking,local.tracking)?remote.tracking:local.tracking;
   for(const key of ['ranks','plans','reports','changes'])result[key]=mergeRows(base[key],local[key],remote[key]);
   result.ranks=uniqueRecent(result.ranks,row=>row.date+rankKey(row));
