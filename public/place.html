@@ -1059,7 +1059,7 @@ const optimizer=(()=>{
   function guideIntro(v){
     const detail=v.benefit?' '+v.benefit.replace(/[.!?。]+$/,'')+'.':'';
     const flow=businessFlow(v.brokerageKey);
-    return v.name+'입니다. '+v.region+'에서 '+v.service+' 상담을 진행합니다.'+detail+' '+flow.ask+'를 알려주시면 상담에 필요한 확인 사항과 일정을 안내합니다.';
+    return v.name+'입니다. '+v.region+'에서 '+v.service+' 상담을 진행합니다.'+detail+' 상담 전 확인할 항목은 '+flow.ask+'입니다. 문의 시 함께 알려주시면 자료와 일정을 안내합니다.';
   }
   function guideMaterials(v){
     const subject=v.region+' '+v.service;
@@ -1087,7 +1087,7 @@ const optimizer=(()=>{
     }
     if(selectedGoal==='conversion')return [
       '업체 소개와 상담 안내\n'+guideIntro(v),
-      '예약 확인 안내\n'+v.name+'입니다. '+subject+' 상담 요청을 확인했습니다. '+flow.ask+'를 남겨주시면 상담 일정과 확인할 자료를 안내하겠습니다.',
+      '예약 확인 안내\n'+v.name+'입니다. '+subject+' 상담 요청을 확인했습니다. 다음 항목을 알려 주세요. '+flow.ask+'입니다. 확인 후 상담 일정과 필요한 자료를 안내하겠습니다.',
       '문의 흐름\n'+flow.funnel+'\n기록할 지표 · '+flow.metric
     ];
     if(selectedGoal==='article')return [
