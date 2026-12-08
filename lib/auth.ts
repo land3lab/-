@@ -32,8 +32,10 @@ function optionalEnvironmentVariable(name: string): string | undefined {
 // 플레이스 운영실 로그인: 구글·카카오·네이버 중 키가 등록된 것만 켭니다.
 // 카카오·네이버는 이메일 제공이 선택 항목이라, 회원번호로 만든 내부 주소를 계정 구분값으로 씁니다.
 // (다른 서비스에 같은 이메일로 가입한 사람이 남의 기록을 열 수 없게 하는 목적도 있습니다.)
-const googleId = optionalEnvironmentVariable("GOOGLE_CLIENT_ID");
-const googleSecret = optionalEnvironmentVariable("GOOGLE_CLIENT_SECRET");
+// 구글 로그인은 구글 앱 게시 전까지 꺼 둡니다. 다시 켜려면 GOOGLE_LOGIN_ENABLED=1 을 등록합니다.
+const googleOn = optionalEnvironmentVariable("GOOGLE_LOGIN_ENABLED") === "1";
+const googleId = googleOn ? optionalEnvironmentVariable("GOOGLE_CLIENT_ID") : undefined;
+const googleSecret = googleOn ? optionalEnvironmentVariable("GOOGLE_CLIENT_SECRET") : undefined;
 const kakaoId = optionalEnvironmentVariable("KAKAO_CLIENT_ID");
 const kakaoSecret = optionalEnvironmentVariable("KAKAO_CLIENT_SECRET");
 // 네이버 로그인은 네이버 검수 승인 전까지 꺼 둡니다. 다시 켜려면 NAVER_LOGIN_ENABLED=1 을 등록합니다.
