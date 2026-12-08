@@ -69,7 +69,7 @@ a{color:#0a7d3f}.sidebar{background:#0f1a2e}.tab{border-radius:12px;padding:12px
 const KEY='land3-place';
 const BACKUP_FORMAT='land3-place-v1';
 const initial={
-  office:{name:'미스터홈즈 관악센터',region:'관악구',area:'서울대입구역, 봉천동, 신림동',service:'아파트 매매, 원룸 전월세, 상가 임대, 재개발 상담',place:'',blog:'',goal:10000,address:'',phone:'',regno:'',agent:''},
+  office:{name:'',region:'',area:'',service:'',place:'',blog:'',goal:10000,address:'',phone:'',regno:'',agent:''},
   check:{}, profile:{keywords:'',intro:''}, tracking:[], changes:[], ranks:[], plans:[], reports:[]
 };
 function read(){
@@ -201,6 +201,17 @@ function rankTable(rows,compact=false){
 }
 function compactRanks(rows){
   return '<div class="compact-summary record-list">'+rows.map(r=>'<article class="record"><div><strong>'+h(r.keyword)+'</strong>'+pill(rankName(r))+'</div><small>'+h([r.date,r.lane,r.device,r.location].join(' · '))+'</small><div class="actions">'+button('같은 조건으로 측정','data-repeat="'+h(r.id)+'"','mini')+button('수정','data-rank-edit="'+h(r.id)+'"','mini')+'</div></article>').join('')+'</div>';
+}
+// 사무소 이름과 지역이 없으면 다른 화면보다 먼저 입력받습니다.
+function needsOffice(){return !state.office.name||!state.office.region;}
+function welcomePanel(){
+  if(!syncSettled)return card('불러오는 중','<p class="hint">저장된 기록을 확인하고 있습니다.</p>');
+  return card('내 사무소부터 알려 주세요','<form data-form="welcome"><p class="hint">여기 적은 이름과 지역으로 검색어, 광고 문구, 소개 글이 만들어집니다. 나중에 설정에서 바꿀 수 있습니다.</p><div class="formgrid">'
+    +field('사무소 이름','name','',{max:100,required:true,wide:true,placeholder:'예: ○○공인중개사사무소'})
+    +field('기준 지역 (구·시·군)','region','',{max:80,required:true,wide:true,placeholder:'예: 관악구'})
+    +field('세부 활동지역 · 쉼표로 구분 · 선택','area','',{max:250,wide:true,placeholder:'예: 서울대입구역, 봉천동, 신림동'})
+    +field('주로 하는 업무 · 쉼표로 구분 · 선택','service','',{max:250,wide:true,placeholder:'예: 아파트 매매, 원룸 전월세, 상가 임대'})
+    +'</div><div class="formmsg" role="alert"></div><div class="actions">'+submit('저장하고 시작')+button('백업 파일로 복원','data-go="settings"')+'</div></form>');
 }
 function setupPanel(){
   const d=drafts.setup||{};
@@ -612,8 +623,9 @@ function fieldGuide(rows){return '<dl class="fieldguide">'+rows.map(([t,d])=>'<d
 const views={ai,home,profile,ranks,plans,reports,settings,optimizer:()=>optimizer.view()};
 function render(){
   const page=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'home';
-  $('#office-name').innerHTML='<span class="top-pills"><span class="top-pill brandpill">'+icon('home')+h(state.office.name)+'</span><span class="top-pill">플레이스 준비 <b>'+autoPlace.filter(([id])=>state.check[id]).length+'/'+autoPlace.length+'</b></span></span>';
+  $('#office-name').innerHTML='<span class="top-pills"><span class="top-pill brandpill">'+icon('home')+h(state.office.name||'내 사무소')+'</span><span class="top-pill">플레이스 준비 <b>'+autoPlace.filter(([id])=>state.check[id]).length+'/'+autoPlace.length+'</b></span></span>';
   $('#nav').innerHTML=Object.entries(pages).map(([id,[,title]])=>'<button class="tab" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'><span aria-hidden="true">'+icon(id)+'</span><b class="t-full">'+title+'</b><b class="t-short">'+({home:'현황',profile:'진단',ranks:'순위',plans:'광고',ai:'AI 문구'}[id]||title)+'</b></button>').join('');
+  if(needsOffice()&&page!=='settings'){$('#view').innerHTML=welcomePanel();syncLabel();rankPreset=null;return;}
   const html=views[page]();
   const cut=page==='home'?html.indexOf('</section>')+10:html.indexOf('</header>')+9;
   $('#view').innerHTML=explains[page]?html.slice(0,cut)+explainBox(page)+html.slice(cut):html;
@@ -705,6 +717,13 @@ document.addEventListener('submit',event=>{
     if(save())notice('자동 세팅을 마쳤습니다. 아래 결과를 순서대로 확인하세요.');
     render();
     scrollSection('auto-result');
+    return;
+  }
+  if(kind==='welcome'){
+    if(!v.name||!v.region)return msg(form,'사무소 이름과 기준 지역을 입력해 주세요.');
+    Object.assign(state.office,{name:v.name,region:v.region,area:v.area||'',service:v.service||''});
+    if(save())notice('저장했습니다.');
+    render();
     return;
   }
   if(kind==='setup'){
@@ -970,6 +989,7 @@ function mergedState(base,local,remote){
   result.reports=uniqueRecent(result.reports,row=>JSON.stringify([row.date,row.type,row.group]));
   return result;
 }
+let syncSettled=false; // 계정 기록을 한 번 확인한 뒤에야 처음 설정 화면을 보여 줍니다.
 let syncReady=false; // 누가 로그인했는지 확인하기 전에는 계정과 맞추지 않습니다.
 function scheduleSync(delay=1500){
   if(!syncReady)return;
@@ -1039,6 +1059,7 @@ async function syncState(){
     syncMessage('기기 저장 · 연결이 복구되면 계정 동기화를 다시 시도합니다.');
   }finally{
     syncActive=false;
+    if(!syncSettled){syncSettled=true;if(needsOffice())render();}
     if(syncAgain){syncAgain=false;scheduleSync();}
   }
 }

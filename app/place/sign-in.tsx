@@ -101,7 +101,8 @@ export function PlaceSignIn({ providers }: { readonly providers: readonly Exclud
             로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.
           </p>
         ) : null}
-        {button("vercel")}
+        {/* 일반 로그인이 하나라도 준비되면 관리자용 버튼은 보이지 않게 합니다. */}
+        {providers.length === 0 ? button("vercel") : null}
         <a href="/place-guide.html" style={{ color: "#0a9d4d", fontSize: 14, textAlign: "center" }}>
           사용설명서 보기
         </a>
