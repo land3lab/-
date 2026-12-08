@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { SignIn } from "@/app/_components/web-chat-auth";
-import { auth } from "@/lib/auth";
+import { PlaceSignIn } from "@/app/place/sign-in";
+import { auth, placeLoginProviders } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "랜드3 플레이스 운영실",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function PlacePage() {
   if (process.env.NODE_ENV !== "development") {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) return <SignIn callbackURL="/place" />;
+    if (!session) return <PlaceSignIn providers={placeLoginProviders} />;
   }
   redirect("/place.html");
 }

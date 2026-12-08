@@ -1,8 +1,12 @@
 import { createHmac } from "node:crypto";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { getKeyVault } from "@/lib/place-keys";
+import { userKeyFromEmail } from "@/lib/place-store";
 
-// 네이버 검색광고 API 중계.
-// 중개사 각자의 API 키는 그 사람의 브라우저에만 보관하고, 요청할 때마다 받아서
-// 서명한 뒤 네이버로 전달합니다. 서버는 키를 저장하거나 기록하지 않습니다.
+// 네이버 검색광고 API 중계. 로그인한 중개사만 쓸 수 있습니다.
+// 각자의 API 키는 "계정에 저장"을 고르면 그 계정 전용 열쇠로 암호화해 보관하고,
+// 고르지 않으면 요청할 때마다 받아서 쓰고 버립니다. 키는 화면으로 다시 내려보내지 않습니다.
 // 허용한 작업만 전달하며, 입찰가 변경은 화면에서 승인한 목록만 받습니다.
 
 const BASE = process.env.NAVER_SEARCHAD_BASE_URL ?? "https://api.searchad.naver.com";
@@ -70,7 +74,39 @@ export async function POST(request: Request) {
     return json({ error: "invalid_json" }, 400);
   }
   if (!isRecord(body)) return json({ error: "invalid_request" }, 400);
-  const creds = readCreds(body.creds);
+
+  let userKey = "dev";
+  if (process.env.NODE_ENV !== "development") {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session) return json({ error: "unauthorized" }, 401);
+    userKey = userKeyFromEmail(session.user.email);
+  }
+  const vault = getKeyVault(userKey);
+  const given = readCreds(body.creds);
+
+  if (body.op === "keyStatus") {
+    const saved = vault ? await vault.read() : null;
+    return json({ storage: Boolean(vault), saved: Boolean(saved), customerId: saved?.customerId ?? null });
+  }
+  if (body.op === "clearKeys") {
+    if (vault && !(await vault.write(null))) return json({ error: "storage_error" }, 500);
+    return json({ saved: false });
+  }
+  if (body.op === "saveKeys") {
+    if (!given) return json({ error: "invalid_credentials" }, 400);
+    if (!vault) return json({ error: "storage_unavailable" }, 503);
+    try {
+      // 틀린 키를 저장하지 않도록 먼저 네이버에 확인합니다.
+      await naver(given, "GET", "/ncc/campaigns");
+    } catch (error) {
+      if (error instanceof NaverError) return json({ error: "naver_error", status: error.status, detail: error.detail }, 502);
+      return json({ error: "network_error" }, 502);
+    }
+    if (!(await vault.write(given))) return json({ error: "storage_error" }, 500);
+    return json({ saved: true, customerId: given.customerId });
+  }
+
+  const creds = given ?? (vault ? await vault.read() : null);
   if (!creds) return json({ error: "invalid_credentials" }, 400);
 
   try {
