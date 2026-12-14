@@ -106,6 +106,10 @@ export function PlaceSignIn({ providers }: { readonly providers: readonly Exclud
         <a href="/place-guide.html" style={{ color: "#0a9d4d", fontSize: 14, textAlign: "center" }}>
           사용설명서 보기
         </a>
+        <nav aria-label="서비스 정책" style={{ display: "flex", justifyContent: "center", gap: 16, fontSize: 14 }}>
+          <a href="/privacy.html">개인정보처리방침</a>
+          <a href="/terms.html">서비스 이용약관</a>
+        </nav>
       </div>
     </main>
   );
